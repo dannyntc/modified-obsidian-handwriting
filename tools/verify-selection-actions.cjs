@@ -5,6 +5,11 @@ const main = fs.readFileSync("main.js", "utf8");
 
 for (const marker of [
   'handwriting-selection-action-"+e.name',
+  'name:"cut",icon:"scissors"',
+  'name:"copy",icon:"copy"',
+  'name:"duplicate",icon:"copy-plus"',
+  'name:"delete",icon:"trash-2"',
+  'this.selectionStyleAction,"sliders-horizontal"',
   'handwriting:duplicate-selected-ink',
   'selectionActionCommands',
   'duplicateSelectedInk()',
@@ -14,8 +19,20 @@ for (const marker of [
   if (!main.includes(marker)) throw new Error(`Missing selection-actions marker: ${marker}`);
 }
 
-if (!main.includes('["cut","copy","duplicate","delete"]')) {
-  throw new Error("Selection action order is missing or incorrect");
+const iconOrder = [
+  'name:"cut",icon:"scissors"',
+  'name:"copy",icon:"copy"',
+  'name:"duplicate",icon:"copy-plus"',
+  'name:"delete",icon:"trash-2"',
+].map(marker => main.indexOf(marker));
+if (iconOrder.some(index => index < 0) || iconOrder.some((index, i) => i > 0 && index <= iconOrder[i - 1])) {
+  throw new Error("Selection icon action order is missing or incorrect");
+}
+if (!main.includes('title:e.label+" selected handwriting"') || !main.includes('title:"Style selected handwriting"')) {
+  throw new Error("Selection icon actions are missing discoverable titles");
+}
+if (main.includes('selectionActionPop.createEl("button",{cls:"handwriting-selection-action handwriting-selection-action-"+e.name,text:e.label')) {
+  throw new Error("Selection actions still render visible text labels");
 }
 if (!main.includes('this.host.exec(e.commandId)')) {
   throw new Error("Selection popup actions do not dispatch through the shared host");

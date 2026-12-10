@@ -29,9 +29,10 @@ This release includes:
 - After an erase gesture ends, the selected tool automatically returns to the pen or highlighter that was active before erasing.
 - After lassoing handwriting in a Markdown note, tap inside the selection, choose **Style**, then reuse the existing Pen/Highlighter options to edit selected ink colours and thickness. Pen thickness is constrained to 3–7 px; mixed selections keep pen and highlighter changes separate, and the complete style edit is undoable as one operation.
 - After lassoing handwriting in a Markdown note or PDF, tap inside the selection to **Cut**, **Copy**, **Duplicate**, or **Delete** the selected editable strokes. Copy and Cut use the existing handwriting clipboard; Duplicate creates a small offset copy and selects it; each edit is undoable.
+- The lasso action popup uses compact Cut, Copy, Duplicate, Delete, and Style icons with accessible labels. It is centered above the selected ink when possible, flips below near the viewport edge, and no longer extends from the handwriting toolbar.
 - After lassoing handwriting, drag the bottom-right selection handle with the pen around the selection centre to rotate it. Radial movement from that same handle continues to resize the selection; rotation and resizing each commit as one undoable operation.
 - The lasso selection frame stays oriented with rotated handwriting: its dotted border, corner handles, and rotation cue move together with the selected ink and remain available after the pen is lifted.
-- While selected ink is being styled, the zoom controls and Style popup are arranged in an adaptive vertical stack so they remain available without covering one another.
+- The contextual lasso action and Style popups follow the selected ink through scrolling, zooming, moving, resizing, and rotation instead of being anchored to the toolbar.
 - Live Apple Pencil fountain strokes now use incremental SVG presentation while the Pencil is down, keeping the active handwriting sharp without sacrificing the canvas fallback or frame-batched input path.
 - Active SVG handwriting now hides and restores the wet canvas and pen tile as one visibility transaction, preventing a visible style transition when the Pencil is lifted.
 - Developer diagnostics include an opt-in handwriting performance recorder. It measures input handling, live rendering, canvas allocation, layout, SVG reconciliation, autosave serialization/hashing/I/O, and portable snapshot work for the active Markdown editor, then reports frame gaps over 33.3 ms without including note paths, text, coordinates, SVG paths, hashes, or exception messages.
@@ -115,6 +116,7 @@ node --check tools/patch-lasso-rotate.cjs
 node --check tools/patch-lasso-selection-frame.cjs
 node --check tools/patch-selection-style.cjs
 node --check tools/patch-selection-actions.cjs
+node --check tools/patch-selection-contextual-popup.cjs
 node --check tools/patch-selection-layout.cjs
 node --check tools/patch-selection-overlay.cjs
 node --check tools/patch-whats-new.cjs
@@ -151,6 +153,7 @@ node tools/verify-lasso-rotate.cjs
 node tools/verify-selection-style.cjs
 node tools/verify-selection-actions.cjs
 node tools/verify-selection-layout.cjs
+node tools/verify-restored-toolbar.cjs
 node tools/verify-whats-new.cjs
 node tools/verify-toolbar-active-state.cjs
 node tools/verify-infinite-canvas-migration.cjs
