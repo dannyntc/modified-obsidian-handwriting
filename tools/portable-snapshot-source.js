@@ -9,7 +9,8 @@
 var HandwritingPortableSnapshots=(()=>{
   const FOLDER="Handwriting snapshots";
   const WAIT_MS=2000;
-  const RETENTION_MS=30*24*60*60*1000;
+  const RETENTION_MS=2*24*60*60*1000;
+  const RETAINED_SNAPSHOT_COUNT=2;
   const TOMBSTONE=".handwriting-snapshot-deleted.json";
   // Keep the serialized image tag explicit without looking like an
   // unqualified image-tag template to static broken-image scanners. Every image
@@ -178,6 +179,21 @@ var HandwritingPortableSnapshots=(()=>{
 
     isSnapshotPath(path){return /^Handwriting snapshots\/[^/]+\/snapshot-[A-Za-z0-9_-]+\.svg$/.test(path)}
 
+    snapshotVersion(file){
+      const name=file?.path?.split("/").pop()||"";
+      const match=/^snapshot-(.+)-(\d+)-(\d+)\.svg$/.exec(name);
+      if(!match)return null;
+      const timestamp=Number(match[2]),sequence=Number(match[3]);
+      if(!Number.isSafeInteger(timestamp)||!Number.isSafeInteger(sequence))return null;
+      return{file,timestamp,sequence,name};
+    }
+
+    latestSnapshotPaths(files){
+      return files.map(file=>this.snapshotVersion(file)).filter(Boolean).sort((a,b)=>
+        b.timestamp-a.timestamp||b.sequence-a.sequence||b.name.localeCompare(a.name)
+      ).slice(0,RETAINED_SNAPSHOT_COUNT).map(version=>version.file.path);
+    }
+
     snapshotFiles(pageId){
       const prefix=`${this.pageFolder(pageId)}/`;
       return (this.app.vault.getFiles?.()??[]).filter(file=>file.path.startsWith(prefix)&&this.isSnapshotPath(file.path));
@@ -209,13 +225,18 @@ var HandwritingPortableSnapshots=(()=>{
     async referencedSnapshots(){
       const paths=new Set;
       let reliable=true;
+      const addReference=(sourcePath,target)=>{
+        let value=String(target||"").trim().replace(/^<|>$/g,"").split(/[?#]/,1)[0];
+        try{value=decodeURIComponent(value)}catch{return}
+        const resolved=this.isSnapshotPath(value)?value:this.resolveVaultPath(sourcePath,value);
+        if(resolved&&this.isSnapshotPath(resolved))paths.add(resolved);
+      };
       for(const file of this.app.vault.getMarkdownFiles?.()??[]){
         let source;
         try{source=await this.app.vault.cachedRead(file)}catch{reliable=false;continue}
-        for(const match of source.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi)){
-          const resolved=this.resolveVaultPath(file.path,match[1]);
-          if(resolved&&this.isSnapshotPath(resolved))paths.add(resolved);
-        }
+        for(const match of source.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi))addReference(file.path,match[1]);
+        for(const match of source.matchAll(/!\[[^\]]*\]\((?:<([^>]+)>|([^)]*))\)/g))addReference(file.path,match[1]||match[2]);
+        for(const match of source.matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g))addReference(file.path,match[1]);
       }
       return{paths,reliable};
     }
@@ -259,14 +280,6 @@ var HandwritingPortableSnapshots=(()=>{
     async cleanupOperation(operation,file,callback,extra={}){
       try{return await callback()}
       catch(error){throw this.wrapError(error,{...extra,operation,file:file?.path||null})}
-    }
-
-    assetTime(file){
-      const mtime=Number(file?.stat?.mtime);
-      if(Number.isFinite(mtime)&&mtime>0)return mtime;
-      const parts=file.path.split("/").pop().slice(0,-4).split("-");
-      const parsed=Number(parts.at(-2));
-      return Number.isFinite(parsed)?parsed:this.now();
     }
 
     async tombstoneState(pageId){
@@ -354,13 +367,21 @@ var HandwritingPortableSnapshots=(()=>{
         return;
       }
       const deletedAt=await this.cleanupOperation("read deletion marker",tombstone,()=>this.readTombstone(pageId),this.publicationContext(contextPath));
-      const now=this.now();
-      const deletionExpired=deletedAt!==null&&now-deletedAt>=RETENTION_MS;
-      for(const file of assets){
-        if(referenced.has(file.path)||this.protectedSnapshots.has(file.path))continue;
-        if(deletionExpired||now-this.assetTime(file)>=RETENTION_MS)await this.removeFile(file,"remove unreferenced snapshot",contextPath);
+      if(deletedAt!==null){
+        const now=this.now();
+        const deletionExpired=now-deletedAt>=RETENTION_MS;
+        for(const file of assets){
+          if(referenced.has(file.path)||this.protectedSnapshots.has(file.path))continue;
+          if(deletionExpired)await this.removeFile(file,"remove unreferenced snapshot",contextPath);
+        }
+        if(tombstone&&deletionExpired)await this.removeFile(tombstone,"remove expired deletion marker",contextPath);
+        return;
       }
-      if(tombstone&&deletionExpired)await this.removeFile(tombstone,"remove expired deletion marker",contextPath);
+      const retained=new Set(this.latestSnapshotPaths(assets));
+      for(const file of assets){
+        if(referenced.has(file.path)||this.protectedSnapshots.has(file.path)||retained.has(file.path))continue;
+        if(this.snapshotVersion(file))await this.removeFile(file,"remove superseded snapshot",contextPath);
+      }
     }
 
     async removeOrphanedPage(pageId){
@@ -467,15 +488,17 @@ var HandwritingPortableSnapshots=(()=>{
         const pageWidth=Math.max(textWidth,inkBounds.maxX-originX,1);
         const pageHeight=Math.max(textHeight,inkBounds.maxY-originY,1);
         const background=this.background(host,doc,win);
-        const ink=strokes.length?`<g transform="translate(${number(-originX)} ${number(-originY)})">${EE(strokes,null)}</g>`:"";
+        const serializeInk=()=>strokes.length?`<g transform="translate(${number(-originX)} ${number(-originY)})">${EE(strokes,null)}</g>`:"";
+        const ink=typeof HandwritingPerformanceRecorder==="function"?HandwritingPerformanceRecorder.sync("snapshot-serialization",serializeInk):serializeInk();
         const recovery=typeof HandwritingSvgRecovery==="undefined"?null:HandwritingSvgRecovery;
-        const metadata=recovery?recovery.metadataElement({
+        const buildRecovery=()=>recovery?recovery.metadataElement({
           pageId:this.pageIdFor(file.path),
           sourcePath:file.path,
           generation,
           fontRefPx:I.fontRefPx(file.path),
           strokes,
         }):"";
+        const metadata=typeof HandwritingPerformanceRecorder==="function"?HandwritingPerformanceRecorder.sync("snapshot-recovery",buildRecovery):buildRecovery();
         const html=`<div xmlns="http://www.w3.org/1999/xhtml" style="width:${number(textWidth)}px;min-height:${number(textHeight)}px;background:${escapeXml(background)}">${rendered}</div>`;
         const svg=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${number(pageWidth)}" height="${number(pageHeight)}" viewBox="0 0 ${number(pageWidth)} ${number(pageHeight)}"><title>Handwriting snapshot</title>${metadata}<rect width="100%" height="100%" fill="${escapeXml(background)}"/><foreignObject x="${number(-originX)}" y="${number(-originY)}" width="${number(textWidth)}" height="${number(textHeight)}">${html}</foreignObject>${ink}</svg>`;
         return{svg,generation};

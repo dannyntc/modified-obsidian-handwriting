@@ -2,6 +2,17 @@
 
 This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.0`.
 
+## Unreleased — 2026-11-18
+
+### Added
+
+- Added an opt-in, bounded handwriting performance recorder for diagnosing intermittent writing latency. It separates input, live rendering, redraw/layout, SVG, autosave, and portable snapshot timings and reports animation-frame gaps without retaining note content or coordinates.
+- Added Cut, Copy, Duplicate, and Delete actions to the contextual lasso-selection popup for Markdown notes and PDFs. Duplicate creates an offset editable copy, while existing clipboard and keyboard workflows remain available.
+
+### Changed
+
+- Active portable snapshots now keep the two latest recognized SVG versions per handwriting page, while preserving note-linked, recovery-protected, and unrecognized files. The recovery period for erased handwriting is now 2 days.
+
 ## 1.10.0 — 2026-11-16
 
 ### Added

@@ -96,10 +96,12 @@ const vault = {
   }
 
   const oldSnapshot = new TFile("Handwriting snapshots/page-123/snapshot-1-0-1.svg");
+  const previousSnapshot = new TFile("Handwriting snapshots/page-123/snapshot-1-1-2.svg");
+  const currentSnapshot = new TFile("Handwriting snapshots/page-123/snapshot-1-2-3.svg");
   const frozenCollision = Object.freeze(new Error("File already exists."));
   const cleanupVault = {
-    getAbstractFileByPath: path => path === file.path ? file : path === oldSnapshot.path ? oldSnapshot : null,
-    getFiles: () => [file, oldSnapshot],
+    getAbstractFileByPath: path => path === file.path ? file : path === oldSnapshot.path ? oldSnapshot : path === previousSnapshot.path ? previousSnapshot : path === currentSnapshot.path ? currentSnapshot : null,
+    getFiles: () => [file, oldSnapshot, previousSnapshot, currentSnapshot],
     getMarkdownFiles: () => [file],
     cachedRead: async target => target.content,
     trash: async () => { throw frozenCollision; },
@@ -112,7 +114,7 @@ const vault = {
   };
   await cleanupManager.run(file.path, "open").catch(() => {});
   const cleanupReport = cleanupManager.latestErrorText();
-  if (!cleanupReport?.includes("operation: remove unreferenced snapshot")) {
+  if (!cleanupReport?.includes("operation: remove superseded snapshot")) {
     throw new Error(`cleanup operation was not reported: ${cleanupReport}`);
   }
   if (!cleanupReport.includes(`file: ${oldSnapshot.path}`)) {
@@ -127,7 +129,8 @@ const vault = {
 
   const publishedFile = new TFile("folder/Published note.md", "# Published note");
   const stalePublishedSnapshot = new TFile("Handwriting snapshots/page-123/snapshot-1-0-2.svg");
-  const publicationFiles = new Map([[publishedFile.path, publishedFile], [stalePublishedSnapshot.path, stalePublishedSnapshot]]);
+  const olderPublishedSnapshot = new TFile("Handwriting snapshots/page-123/snapshot-1-0-1.svg");
+  const publicationFiles = new Map([[publishedFile.path, publishedFile], [olderPublishedSnapshot.path, olderPublishedSnapshot], [stalePublishedSnapshot.path, stalePublishedSnapshot]]);
   const publicationFolders = new Set();
   const publicationVault = {
     getAbstractFileByPath: path => publicationFiles.get(path) ?? (publicationFolders.has(path) ? {} : null),
@@ -150,7 +153,7 @@ const vault = {
   publicationManager.capture = async () => ({ svg: "<svg/>", generation: 1 });
   await publicationManager.run(publishedFile.path, "open").catch(() => {});
   const publicationReport = publicationManager.latestErrorText();
-  if (!publicationReport?.includes("operation: remove unreferenced snapshot")) {
+  if (!publicationReport?.includes("operation: remove superseded snapshot")) {
     throw new Error(`publication cleanup operation was not reported: ${publicationReport}`);
   }
   if (!publicationReport.includes("publication: attachment created; note link updated")) {

@@ -73,7 +73,11 @@ var HandwritingActiveSvgStroke = (() => {
       return true;
     };
 
-    const pathForState = state => {
+    const measureGeometry = operation => typeof HandwritingPerformanceRecorder === "function"
+      ? HandwritingPerformanceRecorder.sync("live-svg-geometry", operation)
+      : operation();
+
+    const pathForState = state => measureGeometry(() => {
       let d = "";
       try {
         const previewStroke = options.getPreviewStroke?.();
@@ -86,7 +90,7 @@ var HandwritingActiveSvgStroke = (() => {
         d = "";
       }
       return d;
-    };
+    });
 
     const flush = () => {
       if (!active) return false;

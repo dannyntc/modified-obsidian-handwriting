@@ -17,7 +17,7 @@ This release includes:
 - A permanent note-local SVG layer for completed handwriting. It stays outside the scaled editor for crisp 100–150% presentation, remains clipped to the note viewport, and cannot cover sidebars or app chrome. Canvas remains available as the compatibility fallback and continues to handle live Pencil ink.
 - SVG panning keeps the camera viewport and displayed crop separate, so handwriting retains its size while the note moves.
 - Portable SVG snapshots stored in a comment-free managed HTML block, keeping handwritten notes readable when the plugin is disabled or removed.
-- Portable snapshots refresh automatically when handwriting changes. Superseded snapshots and snapshots for erased handwriting are retained for 30 days; confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation.
+- Portable snapshots refresh automatically when handwriting changes. Active notes keep their two latest recognized SVG snapshots; note-linked, recovery-protected, or unrecognized snapshots are preserved. Snapshots for erased handwriting retain a 2-day recovery period, and confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation.
 - Snapshot cleanup is safe when note opening, background reconciliation, and note deletion overlap. Existing deletion markers are reused, and notes without handwriting are not rewritten.
 - Infinite canvas is enabled by default. On the first run after this migration, existing saved global and per-note canvas choices are reset once; later choices remain respected.
 - If a portable snapshot update fails, **Bug report: show portable snapshot error** opens a selectable report on iPad with the plugin version, diagnostic revision, failing stage, cleanup operation, affected file, publication outcome, and exception; it does not include note contents.
@@ -28,11 +28,13 @@ This release includes:
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.
 - After an erase gesture ends, the selected tool automatically returns to the pen or highlighter that was active before erasing.
 - After lassoing handwriting in a Markdown note, tap inside the selection, choose **Style**, then reuse the existing Pen/Highlighter options to edit selected ink colours and thickness. Pen thickness is constrained to 3–7 px; mixed selections keep pen and highlighter changes separate, and the complete style edit is undoable as one operation.
+- After lassoing handwriting in a Markdown note or PDF, tap inside the selection to **Cut**, **Copy**, **Duplicate**, or **Delete** the selected editable strokes. Copy and Cut use the existing handwriting clipboard; Duplicate creates a small offset copy and selects it; each edit is undoable.
 - After lassoing handwriting, drag the bottom-right selection handle with the pen around the selection centre to rotate it. Radial movement from that same handle continues to resize the selection; rotation and resizing each commit as one undoable operation.
 - The lasso selection frame stays oriented with rotated handwriting: its dotted border, corner handles, and rotation cue move together with the selected ink and remain available after the pen is lifted.
 - While selected ink is being styled, the zoom controls and Style popup are arranged in an adaptive vertical stack so they remain available without covering one another.
 - Live Apple Pencil fountain strokes now use incremental SVG presentation while the Pencil is down, keeping the active handwriting sharp without sacrificing the canvas fallback or frame-batched input path.
 - Active SVG handwriting now hides and restores the wet canvas and pen tile as one visibility transaction, preventing a visible style transition when the Pencil is lifted.
+- Developer diagnostics include an opt-in handwriting performance recorder. It measures input handling, live rendering, canvas allocation, layout, SVG reconciliation, autosave serialization/hashing/I/O, and portable snapshot work for the active Markdown editor, then reports frame gaps over 33.3 ms without including note paths, text, coordinates, SVG paths, hashes, or exception messages.
 
 See [CHANGELOG.md](CHANGELOG.md) for the reconstructed release history.
 
@@ -89,6 +91,10 @@ node --check tools/verify-handwriting-zoom.cjs
 node --check tools/verify-portable-snapshot.cjs
 node --check tools/verify-portable-snapshot-retention.cjs
 node --check tools/verify-portable-snapshot-diagnostics.cjs
+node --check tools/performance-recorder-source.js
+node --check tools/patch-performance-recorder.cjs
+node --check tools/verify-performance-recorder.cjs
+node --check tools/verify-performance-recorder-hooks.cjs
 node --check tools/svg-recovery-source.js
 node --check tools/svg-recovery-manager-source.js
 node --check tools/patch-svg-recovery.cjs
@@ -108,6 +114,7 @@ node --check tools/patch-lasso-resize.cjs
 node --check tools/patch-lasso-rotate.cjs
 node --check tools/patch-lasso-selection-frame.cjs
 node --check tools/patch-selection-style.cjs
+node --check tools/patch-selection-actions.cjs
 node --check tools/patch-selection-layout.cjs
 node --check tools/patch-selection-overlay.cjs
 node --check tools/patch-whats-new.cjs
@@ -130,6 +137,8 @@ node tools/verify-handwriting-zoom.cjs
 node tools/verify-portable-snapshot.cjs
 node tools/verify-portable-snapshot-retention.cjs
 node tools/verify-portable-snapshot-diagnostics.cjs
+node tools/verify-performance-recorder.cjs
+node tools/verify-performance-recorder-hooks.cjs
 node tools/verify-svg-recovery.cjs
 node tools/verify-svg-recovery-manager.cjs
 node tools/verify-svg-recovery-workflow.cjs
@@ -140,6 +149,7 @@ node tools/verify-pen-size.cjs
 node tools/verify-lasso-resize.cjs
 node tools/verify-lasso-rotate.cjs
 node tools/verify-selection-style.cjs
+node tools/verify-selection-actions.cjs
 node tools/verify-selection-layout.cjs
 node tools/verify-whats-new.cjs
 node tools/verify-toolbar-active-state.cjs
@@ -155,6 +165,8 @@ Completed SVG ink now uses the permanent note-local layer automatically. Compare
 The zoom report's `svg handoff` line measures the JavaScript time from SVG publication start to the completed presentation update. `completed ink` also reports `lastIncrementalMs`, `incrementalUpserts`, and `attributeWrites`; after a normal Pencil lift, the upsert count should increase by the number of newly completed strokes while existing paths remain cached.
 
 New strokes use the selected **Fountain pressure profile** under Handwriting settings. Existing handwriting keeps its saved renderer, including legacy Classic strokes; changing the pressure profile affects only new strokes.
+
+To investigate writing latency, enable **Developer diagnostics**, reload the plugin, open the affected Markdown note, and run **Diagnostics: start handwriting performance recording**. Reproduce the hitch while writing, then run **Diagnostics: stop handwriting performance recording**. The selectable report shows the largest animation-frame gaps and the synchronous or asynchronous stages overlapping each gap. **Diagnostics: show handwriting performance report** displays the current report without stopping an active recording. A session stops automatically after five minutes, when the active note changes, when its pane is unmounted, or when the document becomes hidden.
 
 ## Input modes
 

@@ -33,7 +33,7 @@ const context = {
 vm.runInNewContext(`${source}\nthis.PortableSnapshots=HandwritingPortableSnapshots;`, context);
 
 const DAY = 24 * 60 * 60 * 1000;
-const MONTH = 30 * DAY;
+const RECOVERY = 2 * DAY;
 
 const makeVault = ({ now = 0, notes = [], assets = [] } = {}) => {
   const files = new Map();
@@ -85,27 +85,77 @@ const managerFor = ({ now = 0, notes = [], assets = [] } = {}) => {
 };
 
 (async () => {
+  const newest = "Handwriting snapshots/page-123/snapshot-1-3000-3.svg";
+  const previous = "Handwriting snapshots/page-123/snapshot-1-2000-2.svg";
+  const superseded = "Handwriting snapshots/page-123/snapshot-1-1000-1.svg";
+  const recentSnapshots = managerFor({
+    now: 10000,
+    notes: [{
+      path: "folder/note.md",
+      content: `<div data-handwriting-portable-snapshot="true"><img src="../Handwriting%20snapshots/page-123/snapshot-1-3000-3.svg"></div>\n`,
+    }],
+    assets: [
+      { path: superseded, mtime: 10000 },
+      { path: previous, mtime: 10000 },
+      { path: newest, mtime: 10000 },
+    ],
+  });
+  await recentSnapshots.manager.reconcile();
+  if (!recentSnapshots.state.trashed.includes(superseded)) throw new Error("active pages did not prune the superseded snapshot when all versions were recent");
+  if (recentSnapshots.state.trashed.includes(previous) || recentSnapshots.state.trashed.includes(newest)) throw new Error("active page pruning removed one of the two latest snapshots");
+
+  const linkedOlder = managerFor({
+    now: 10000,
+    notes: [{
+      path: "folder/note.md",
+      content: `![[Handwriting snapshots/page-123/snapshot-1-1000-1.svg]]\n![](../Handwriting%20snapshots/page-123/snapshot-1-2000-2.svg)\n`,
+    }],
+    assets: [
+      { path: superseded, mtime: 10000 },
+      { path: previous, mtime: 10000 },
+      { path: newest, mtime: 10000 },
+    ],
+  });
+  await linkedOlder.manager.reconcile();
+  if (linkedOlder.state.trashed.length !== 0) throw new Error("note-linked snapshots were pruned by active page retention");
+
+  const malformed = "Handwriting snapshots/page-123/snapshot-legacy.svg";
+  const filenameOrdered = managerFor({
+    now: 10000,
+    notes: [{ path: "folder/note.md", content: "# Note\n" }],
+    assets: [
+      { path: superseded, mtime: 30000 },
+      { path: previous, mtime: 1000 },
+      { path: newest, mtime: 100 },
+      { path: malformed, mtime: 1 },
+    ],
+  });
+  await filenameOrdered.manager.reconcile();
+  if (!filenameOrdered.state.trashed.includes(superseded)) throw new Error("snapshot retention used filesystem time instead of the snapshot filename order");
+  if (filenameOrdered.state.trashed.includes(previous) || filenameOrdered.state.trashed.includes(newest) || filenameOrdered.state.trashed.includes(malformed)) {
+    throw new Error("snapshot retention removed a latest or unrecognized snapshot");
+  }
+
   const current = "Handwriting snapshots/page-123/snapshot-1-1000-1.svg";
   const old = "Handwriting snapshots/page-123/snapshot-1-1000-2.svg";
   const note = "folder/note.md";
   const linked = "<div data-handwriting-portable-snapshot=\"true\"><img src=\"../Handwriting%20snapshots/page-123/snapshot-1-1000-1.svg\"></div>\n";
 
   const retained = managerFor({
-    now: 1000 + MONTH - 1,
+    now: 1000 + RECOVERY - 1,
     notes: [{ path: note, content: linked }],
     assets: [{ path: current, mtime: 1000 }, { path: old, mtime: 1000 }],
   });
   await retained.manager.reconcile();
-  if (retained.state.trashed.length !== 0) throw new Error(`snapshot cleanup ran before the 30-day retention period: ${retained.state.trashed.join(", ")}`);
+  if (retained.state.trashed.length !== 0) throw new Error(`snapshot cleanup ran before the 2-day retention period: ${retained.state.trashed.join(", ")}`);
 
   const expired = managerFor({
-    now: 1000 + MONTH,
+    now: 1000 + RECOVERY,
     notes: [{ path: note, content: linked }],
     assets: [{ path: current, mtime: 1000 }, { path: old, mtime: 1000 }],
   });
   await expired.manager.reconcile();
-  if (!expired.state.trashed.includes(old)) throw new Error("superseded snapshot was not removed after 30 days");
-  if (expired.state.trashed.includes(current)) throw new Error("current linked snapshot was removed");
+  if (expired.state.trashed.length !== 0) throw new Error("the two latest active snapshots were age-pruned");
 
   const deletedMarker = "Handwriting snapshots/page-123/.handwriting-snapshot-deleted.json";
   const erased = managerFor({
@@ -116,10 +166,24 @@ const managerFor = ({ now = 0, notes = [], assets = [] } = {}) => {
   erased.manager.pageHasInk = () => false;
   await erased.manager.reconcile();
   if (!erased.state.files.has(deletedMarker)) throw new Error("handwriting deletion did not create a retention marker");
-  if (erased.state.trashed.includes(current)) throw new Error("snapshot was removed before one month elapsed after handwriting deletion");
+  if (erased.state.trashed.includes(current)) throw new Error("snapshot was removed before two days elapsed after the new handwriting deletion marker");
+
+  const erasedBeforeExpiry = managerFor({
+    now: 5000 + RECOVERY - 1,
+    notes: [{ path: note, content: "# Note\n" }],
+    assets: [
+      { path: current, mtime: 1 },
+      { path: deletedMarker, content: JSON.stringify({ version: 1, pageId: "page-123", deletedAt: 5000 }), mtime: 5000 },
+    ],
+  });
+  erasedBeforeExpiry.manager.pageHasInk = () => false;
+  await erasedBeforeExpiry.manager.reconcile();
+  if (erasedBeforeExpiry.state.trashed.includes(current) || erasedBeforeExpiry.state.trashed.includes(deletedMarker)) {
+    throw new Error("erased-handwriting recovery expired before two full days elapsed");
+  }
 
   const erasedExpired = managerFor({
-    now: 5000 + MONTH,
+    now: 5000 + RECOVERY,
     notes: [{ path: note, content: "# Note\n" }],
     assets: [
       { path: current, mtime: 1 },
@@ -128,7 +192,7 @@ const managerFor = ({ now = 0, notes = [], assets = [] } = {}) => {
   });
   erasedExpired.manager.pageHasInk = () => false;
   await erasedExpired.manager.reconcile();
-  if (!erasedExpired.state.trashed.includes(current)) throw new Error("snapshot was not removed after one month of deleted handwriting");
+  if (!erasedExpired.state.trashed.includes(current)) throw new Error("snapshot was not removed after two days of deleted handwriting");
   if (!erasedExpired.state.trashed.includes(deletedMarker)) throw new Error("expired handwriting deletion marker was not removed");
 
   const restored = managerFor({
