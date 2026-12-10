@@ -90,13 +90,20 @@ if(!bundle.includes(versionedPortableInstallation)){
   );
 }
 const svgRecoveryCleanup='this.register(()=>{this.svgRecovery?.destroy(),this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),';
-if (!bundle.includes(svgRecoveryCleanup) && bundle.includes('this.register(()=>{this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),')) {
+const recorderAwareCleanup='this.register(()=>{this.performanceRecorder?.destroy(),this.svgRecovery?.destroy(),this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),';
+if (!bundle.includes(svgRecoveryCleanup) && !bundle.includes(recorderAwareCleanup) && bundle.includes('this.register(()=>{this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),')) {
   replaceOnce(
     'this.register(()=>{this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),',
     svgRecoveryCleanup,
     "SVG recovery and mobile swipe-back cleanup",
   );
-} else if (!bundle.includes(svgRecoveryCleanup)) {
+} else if (!bundle.includes(svgRecoveryCleanup) && !bundle.includes(recorderAwareCleanup) && bundle.includes('this.register(()=>{this.performanceRecorder?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),')) {
+  replaceOnce(
+    'this.register(()=>{this.performanceRecorder?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),',
+    recorderAwareCleanup,
+    "SVG recovery cleanup with performance recorder",
+  );
+} else if (!bundle.includes(svgRecoveryCleanup) && !bundle.includes(recorderAwareCleanup)) {
   replaceOnce(
     'this.register(()=>{document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),',
     'this.register(()=>{this.svgRecovery?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()}),',

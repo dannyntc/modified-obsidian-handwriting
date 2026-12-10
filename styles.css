@@ -1434,10 +1434,16 @@ body [data-handwriting-paper]:not([data-handwriting-paper="dots"]):not([data-han
 	border-radius: 10px;
 	box-shadow: var(--shadow-s, 0 2px 8px rgba(0, 0, 0, 0.15));
 	touch-action: manipulation;
+	max-height: min(60vh, 260px);
+	overflow-y: auto;
 }
 
 .handwriting-selection-action-pop.is-showing {
 	display: flex;
+}
+
+.handwriting-selection-action.is-hidden {
+	display: none;
 }
 
 .handwriting-selection-action-pop button.handwriting-selection-action {

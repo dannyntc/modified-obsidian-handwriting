@@ -10,8 +10,8 @@ Keep a readable copy of handwritten notes available in Obsidian when the Handwri
 - Inked Markdown notes receive a comment-free managed HTML block identified by `data-handwriting-portable-snapshot="true"`.
 - The block contains a relative image link to an SVG in `Handwriting snapshots/<page-id>/`.
 - Each published snapshot gets a new immutable filename. Failed publication leaves the previous link intact.
-- Superseded snapshots remain recoverable for 30 days, then are removed automatically when they are no longer referenced.
-- When the last stroke is erased, the managed block is removed and a per-page deletion marker starts a 30-day retention period for its snapshots.
+- Active notes retain their two latest recognized SVG snapshots; older note-linked, recovery-protected, or uncertain snapshots are preserved.
+- When the last stroke is erased, the managed block is removed and a per-page deletion marker starts a 2-day retention period for its snapshots.
 - When a note is deleted, its confirmed orphaned snapshots are removed automatically; startup reconciliation handles notes deleted before this lifecycle was installed.
 - Snapshot files with uncertain ownership or current Markdown references are preserved.
 
