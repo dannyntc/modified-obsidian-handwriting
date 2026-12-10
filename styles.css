@@ -1421,21 +1421,20 @@ body [data-handwriting-paper]:not([data-handwriting-paper="dots"]):not([data-han
 	display: none;
 	position: absolute;
 	z-index: 3;
-	top: 100%;
-	right: 4px;
-	margin-top: 4px;
-	flex-direction: column;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
 	gap: 4px;
-	min-width: 108px;
-	padding: 6px;
+	width: max-content;
+	max-width: calc(100vw - 16px);
+	padding: 4px;
 	box-sizing: border-box;
 	background: var(--background-secondary);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 10px;
 	box-shadow: var(--shadow-s, 0 2px 8px rgba(0, 0, 0, 0.15));
 	touch-action: manipulation;
-	max-height: min(60vh, 260px);
-	overflow-y: auto;
+	overflow-x: auto;
 }
 
 .handwriting-selection-action-pop.is-showing {
@@ -1447,17 +1446,27 @@ body [data-handwriting-paper]:not([data-handwriting-paper="dots"]):not([data-han
 }
 
 .handwriting-selection-action-pop button.handwriting-selection-action {
-	width: 100%;
-	height: auto;
-	min-height: 30px;
-	padding: 6px 12px;
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
 	border: 1px solid var(--background-modifier-border);
-	border-radius: 7px;
+	border-radius: 8px;
 	background: transparent;
 	color: var(--text-normal);
 	cursor: pointer;
-	font-size: 12px;
+	font-size: 0;
 	font-weight: 600;
+}
+
+.handwriting-selection-action-pop button.handwriting-selection-action svg {
+	width: 18px;
+	height: 18px;
 }
 
 .handwriting-selection-action-pop button.handwriting-selection-action:hover,
@@ -1466,14 +1475,7 @@ body [data-handwriting-paper]:not([data-handwriting-paper="dots"]):not([data-han
 	border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
 }
 
-.handwriting-mobile-tools.handwriting-corner-bottom-right .handwriting-selection-action-pop,
-.handwriting-mobile-tools.handwriting-corner-bottom-left .handwriting-selection-action-pop,
-.handwriting-mobile-tools.handwriting-corner-bottom-center .handwriting-selection-action-pop {
-	top: auto;
-	bottom: 100%;
-	margin-top: 0;
-	margin-bottom: 4px;
-}
+/* Contextual selection popups are positioned from the selected ink, not the toolbar corner. */
 
 /*
  * The size slider, LEFT THE WAY THE ENGINE DRAWS IT: horizontal.

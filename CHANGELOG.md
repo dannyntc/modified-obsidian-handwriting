@@ -12,6 +12,7 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 ### Changed
 
 - Active portable snapshots now keep the two latest recognized SVG versions per handwriting page, while preserving note-linked, recovery-protected, and unrecognized files. The recovery period for erased handwriting is now 2 days.
+- The contextual lasso popup now presents Cut, Copy, Duplicate, Delete, and Style as accessible icons centered on the selected ink, with automatic above/below placement and no toolbar anchoring.
 
 ## 1.10.0 — 2026-11-16
 

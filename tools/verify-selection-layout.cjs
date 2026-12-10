@@ -13,6 +13,8 @@ const requiredMain = [
   "selectionOverlayRoot",
   "restoreSelectionOverlayPop",
   "setSelectionOverlayTransform",
+  "selectionOverlayRect",
+  "this.host.selectionOverlayRect?.()",
 ];
 for (const marker of requiredMain) {
   if (!main.includes(marker)) throw new Error(`Missing layout marker: ${marker}`);
@@ -24,7 +26,8 @@ const requiredCss = [
   "z-index: 40",
   ".handwriting-note-viewport-controls.is-selection-stack",
   "handwriting-selection-action-pop",
-  ".handwriting-mobile-tools.handwriting-corner-bottom-right .handwriting-selection-action-pop",
+  "flex-direction: row",
+  ".handwriting-selection-action-pop button.handwriting-selection-action svg",
 ];
 for (const marker of requiredCss) {
   if (!css.includes(marker)) throw new Error(`Missing layout CSS marker: ${marker}`);
@@ -36,9 +39,10 @@ const helper = helperStart >= 0 && helperEnd > helperStart
   ? main.slice(helperStart, helperEnd)
   : "";
 for (const marker of [
-  'corner.startsWith("bottom")',
-  "toolbarDy",
-  "zoomDx",
+  "selectionRect",
+  "selectionRect.top",
+  "selectionRect.bottom",
+  'side:c',
   "Math.max",
   "Math.min",
 ]) {
@@ -83,13 +87,26 @@ const overlayHelper = overlayHelperStart >= 0 && overlayHelperEnd > overlayHelpe
 const position = new Function(`${overlayHelper}; return positionSelectionOverlay;`)();
 const root = { left: 0, top: 0, right: 400, bottom: 800 };
 const popSize = { width: 144, height: 100 };
-const topPop = position(pane, topToolbar, popSize, root, "top-right");
-if (topPop.side !== "below" || topPop.top < topToolbar.bottom) {
-  throw new Error("Top Style overlay is not below the toolbar");
+const centeredSelection = { left: 128, top: 300, right: 272, bottom: 360, width: 144, height: 60 };
+const topPop = position(pane, centeredSelection, popSize, root, "top-right");
+if (topPop.side !== "above" || topPop.top !== centeredSelection.top - 8 - popSize.height) {
+  throw new Error("Selection popup is not centered above the selected area");
 }
-const bottomPop = position(pane, bottomToolbar, popSize, root, "bottom-right");
-if (bottomPop.side !== "above" || bottomPop.top + popSize.height > bottomToolbar.top) {
-  throw new Error("Bottom Style overlay is not above the toolbar");
+if (Math.abs(topPop.left - (centeredSelection.left + (centeredSelection.width - popSize.width) / 2)) > 0.001) {
+  throw new Error("Selection popup is not horizontally centered");
+}
+const nearTopSelection = { left: 128, top: 20, right: 272, bottom: 80, width: 144, height: 60 };
+const bottomPop = position(pane, nearTopSelection, popSize, root, "top-right");
+if (bottomPop.side !== "below" || bottomPop.top !== nearTopSelection.bottom + 8) {
+  throw new Error("Selection popup did not flip below when the top edge lacked room");
+}
+const leftPop = position(pane, { left: 0, top: 300, right: 40, bottom: 360, width: 40, height: 60 }, popSize, root, "top-right");
+if (leftPop.left !== 8) {
+  throw new Error("Selection popup did not clamp to the left pane margin");
+}
+const rightPop = position(pane, { left: 360, top: 300, right: 400, bottom: 360, width: 40, height: 60 }, popSize, root, "top-right");
+if (rightPop.left + popSize.width !== 392) {
+  throw new Error("Selection popup did not clamp to the right pane margin");
 }
 
 if (!(main.includes("selectionOverlayOpen") && main.includes("selectionStyleMode"))) {
@@ -102,6 +119,9 @@ const scheduleSource = scheduleStart >= 0 && scheduleEnd > scheduleStart
   : "";
 if (scheduleSource.includes("||!this.viewportControls")) {
   throw new Error("Selection overlay layout is incorrectly gated on zoom controls");
+}
+if (scheduleSource.includes("layoutHandwritingOverlayStack")) {
+  throw new Error("Selection popup layout still shifts the toolbar/zoom stack");
 }
 if (!scheduleSource.includes("this.positionSelectionOverlay()")) {
   throw new Error("Selection overlay is not positioned after selection opens");
