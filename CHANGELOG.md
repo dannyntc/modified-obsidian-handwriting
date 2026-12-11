@@ -8,6 +8,7 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 
 - Added an opt-in, bounded handwriting performance recorder for diagnosing intermittent writing latency. It separates input, live rendering, redraw/layout, SVG, autosave, and portable snapshot timings and reports animation-frame gaps without retaining note content or coordinates.
 - Added Cut, Copy, Duplicate, and Delete actions to the contextual lasso-selection popup for Markdown notes and PDFs. Duplicate creates an offset editable copy, while existing clipboard and keyboard workflows remain available.
+- Added a top dock for the handwriting toolbar in Markdown notes and PDFs. The writing viewport reserves the dock's height, and collapsing the toolbar returns most of that space to the page.
 
 ### Changed
 

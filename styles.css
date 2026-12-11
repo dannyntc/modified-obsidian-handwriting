@@ -3301,6 +3301,63 @@ body.handwriting-boox .handwriting-mobile-tool.is-pressed:not(.is-disabled) {
  * `applyViewportBox` resets any offset such an engine lets through.
  */
 .handwriting-note-viewport-pane { overflow: hidden; overflow: clip; }
+
+/* The writing toolbar owns a top row in notes and PDFs. The page/viewer is a
+   flex sibling, so the dock height is real layout space and can never cover
+   the first line or page. */
+.handwriting-toolbar-dock-host {
+	display: flex !important;
+	flex-direction: column !important;
+	min-height: 0 !important;
+}
+.handwriting-toolbar-dock {
+	position: relative;
+	z-index: 12;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: stretch;
+	justify-content: flex-end;
+	width: 100%;
+	min-width: 0;
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.handwriting-toolbar-dock > .handwriting-mobile-tools {
+	position: relative;
+	top: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	left: auto !important;
+	margin: 0;
+	width: 100%;
+	max-width: none;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	opacity: 1;
+	transform: none !important;
+}
+.handwriting-toolbar-dock > .handwriting-pen-pill {
+	position: relative;
+	top: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	left: auto !important;
+	margin: 4px 8px 4px auto;
+	transform: none !important;
+}
+.handwriting-toolbar-dock .handwriting-tools-grip {
+	display: none;
+}
+.handwriting-toolbar-dock-host > .cm-editor.handwriting-note-viewport,
+.handwriting-toolbar-dock-host > .pdf-viewer-container,
+.handwriting-toolbar-dock-host > .pdfViewer,
+.handwriting-toolbar-dock-host > #viewerContainer,
+.handwriting-toolbar-dock-host > .pdf-content-container {
+	flex: 1 1 auto !important;
+	min-height: 0 !important;
+}
+
 .cm-editor.handwriting-note-viewport,
 .markdown-source-view.mod-cm6 .cm-editor.handwriting-note-viewport { flex: none; max-width: none; max-height: none; }
 /*

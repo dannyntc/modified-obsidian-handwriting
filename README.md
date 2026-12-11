@@ -24,6 +24,7 @@ This release includes:
 - **Restore handwriting from SVG backup** creates a separate editable recovery note. Existing backups recover their visible outline geometry; new snapshots also carry the original editable stroke data. After reviewing the recovery note, **Finish handwriting recovery review** can keep it or replace only the original note's handwriting while preserving the original text.
 - On mobile, the two-finger swipe that invokes Obsidian's **Navigate back** action is disabled, so pinch zooming cannot return to the previous note. Back buttons, commands, and forward navigation remain available.
 - Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Pan, Keyboard mode, and selection/history actions.
+- The handwriting toolbar docks in its own row above Markdown notes and PDFs, so it cannot cover the writing surface; collapsing it reduces that reserved row to the compact reopen button.
 - The pen starts at 5 px whenever a new or existing Markdown note is opened; highlighter sizing and existing handwriting are unchanged.
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.
 - After an erase gesture ends, the selected tool automatically returns to the pen or highlighter that was active before erasing.
@@ -71,6 +72,8 @@ node --check tools/verify-classic-removal.cjs
 node --check tools/verify-handwriting-raster.cjs
 node --check tools/verify-handwriting-resize.cjs
 node --check tools/verify-handwriting-render-quality.cjs
+node --check tools/patch-toolbar-dock.cjs
+node --check tools/verify-toolbar-dock.cjs
 node --check tools/verify-fountain-ink.cjs
 node --check tools/verify-fountain-storage.cjs
 node --check tools/verify-fountain-integration.cjs
