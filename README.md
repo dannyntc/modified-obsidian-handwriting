@@ -9,7 +9,8 @@ Version `1.10.0`.
 This release includes:
 
 - Pinch-only note zoom capped at 150%.
-- A floating zoom percentage readout that resets the note to 100% when tapped.
+- Notes open at 150% by default; saved per-note camera zoom and position are restored when available.
+- A floating zoom percentage readout that sets the note to 150% when tapped.
 - Sharper settled handwriting after zooming with optimized redraw and compositing behavior.
 - Adaptive raster overscan that keeps 150% pinch-zoom handwriting at the requested Retina resolution without exceeding the canvas memory budget.
 - A strict resize-path fix and an opt-in rendering comparison for separating raster, compositing, curve, and thin-stroke causes of softness.
@@ -23,7 +24,7 @@ This release includes:
 - If a portable snapshot update fails, **Bug report: show portable snapshot error** opens a selectable report on iPad with the plugin version, diagnostic revision, failing stage, cleanup operation, affected file, publication outcome, and exception; it does not include note contents.
 - **Restore handwriting from SVG backup** creates a separate editable recovery note. Existing backups recover their visible outline geometry; new snapshots also carry the original editable stroke data. After reviewing the recovery note, **Finish handwriting recovery review** can keep it or replace only the original note's handwriting while preserving the original text.
 - On mobile, the two-finger swipe that invokes Obsidian's **Navigate back** action is disabled, so pinch zooming cannot return to the previous note. Back buttons, commands, and forward navigation remain available.
-- Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Pan, Keyboard mode, and history actions; lasso Copy/Delete actions are available from the contextual popup.
+- Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Keyboard mode, and history actions; Pan remains available through its command and hotkey, while lasso Copy/Delete actions are available from the contextual popup.
 - The handwriting toolbar docks in its own row above Markdown notes and PDFs, so it cannot cover the writing surface; collapsing it reduces that reserved row to the compact reopen button.
 - The pen starts at 5 px whenever a new or existing Markdown note is opened; highlighter sizing and existing handwriting are unchanged.
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.

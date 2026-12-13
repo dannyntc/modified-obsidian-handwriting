@@ -12,7 +12,7 @@ for (const marker of [
 }
 
 for (const marker of [
-  'ir=["editor:redo","handwriting:inline-tool-pan",ai,"handwriting:inline-tool-space"]',
+  'ir=["editor:redo",ai,"handwriting:inline-tool-space"]',
   'name:"copy",icon:"copy",glyph:"C",commandId:"handwriting:copy-selected-ink"',
   'name:"delete",icon:"trash-2",glyph:"D",commandId:"handwriting:delete-selected-ink"',
   'else if(s==="handwriting:delete-selected-ink")',

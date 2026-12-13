@@ -30,9 +30,12 @@ if (main.includes(toolbarActions)) {
 
 for (const marker of [
   'icon:"undo-2",glyph:"U",label:"Undo",commandId:"editor:undo",isEnabled:i=>i.canUndo(),startsGroup:!0',
-  'ir=["editor:redo","handwriting:inline-tool-pan",ai,"handwriting:inline-tool-space"]',
 ]) {
   if (!main.includes(marker)) throw new Error(`Missing final toolbar marker: ${marker}`);
+}
+if (!main.includes('ir=["editor:redo","handwriting:inline-tool-pan",ai,"handwriting:inline-tool-space"]')
+  && !main.includes('ir=["editor:redo",ai,"handwriting:inline-tool-space"]')) {
+  throw new Error("Missing final toolbar fold-order marker");
 }
 
 new vm.Script(main, { filename: mainPath });
