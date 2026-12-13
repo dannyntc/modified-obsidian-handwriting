@@ -7,7 +7,7 @@
  */
 var HandwritingCommittedSvg = (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const DEFAULT_OVERSCAN = 128;
+  const DEFAULT_OVERSCAN = 256;
   const GEOMETRY_CACHE_LIMIT = 2048;
   const VALID_MODES = new Set(["svg", "canvas"]);
 

@@ -542,7 +542,7 @@ const onePixelPan = coverageController.committedSvgRequiredRegion({ x: 1, y: 0, 
 if (!coverageController.committedSvgCoverageContains(onePixelPan)) {
   throw new Error("a small pan incorrectly invalidates retained SVG coverage");
 }
-const outsideRequired = coverageController.committedSvgRequiredRegion({ x: 129, y: 0, zoom: 1 });
+const outsideRequired = coverageController.committedSvgRequiredRegion({ x: 257, y: 0, zoom: 1 });
 if (coverageController.committedSvgCoverageContains(outsideRequired)) {
   throw new Error("retained SVG coverage did not invalidate after crossing its padding");
 }

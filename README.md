@@ -17,6 +17,7 @@ This release includes:
 - A refined fountain-pen style for new Apple Pencil strokes, with smoother pressure transitions, controlled speed thinning, rounded caps, selectable pressure profiles, and saved per-stroke style metadata. Legacy Classic handwriting remains preserved but is no longer selectable for new strokes.
 - A permanent note-local SVG layer for completed handwriting. It stays outside the scaled editor for crisp 100–150% presentation, remains clipped to the note viewport, and cannot cover sidebars or app chrome. Canvas remains available as the compatibility fallback and continues to handle live Pencil ink.
 - SVG panning keeps the camera viewport and displayed crop separate, so handwriting retains its size while the note moves.
+- Finger panning on ink-heavy notes coalesces scroll work onto one animation frame, defers non-edge extent maintenance until the gesture settles, and keeps a wider retained SVG coverage window to reduce redraws.
 - Portable SVG snapshots stored in a comment-free managed HTML block, keeping handwritten notes readable when the plugin is disabled or removed.
 - Portable snapshots refresh automatically when handwriting changes. Active notes keep their two latest recognized SVG snapshots; note-linked, recovery-protected, or unrecognized snapshots are preserved. Snapshots for erased handwriting retain a 2-day recovery period, and confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation.
 - Snapshot cleanup is safe when note opening, background reconciliation, and note deletion overlap. Existing deletion markers are reused, and notes without handwriting are not rewritten.
@@ -107,6 +108,9 @@ node --check tools/performance-recorder-source.js
 node --check tools/patch-performance-recorder.cjs
 node --check tools/verify-performance-recorder.cjs
 node --check tools/verify-performance-recorder-hooks.cjs
+node --check tools/pan-smoothness-source.js
+node --check tools/patch-pan-smoothness.cjs
+node --check tools/verify-pan-smoothness.cjs
 node --check tools/svg-recovery-source.js
 node --check tools/svg-recovery-manager-source.js
 node --check tools/patch-svg-recovery.cjs
