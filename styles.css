@@ -5,6 +5,22 @@
 	overflow: hidden;
 }
 
+/* Keep iPad's text callout/loupe from appearing on handwriting surfaces. The
+   editor and PDF guards already claim the pen gesture; this removes the
+   remaining native long-press affordance without changing ordinary text or
+   PDF selection outside handwriting mode. */
+.handwriting-content.view-content,
+.cm-editor.handwriting-note-viewport,
+.cm-editor.handwriting-note-viewport > .cm-scroller,
+.pdf-viewer-container.handwriting-touch-guard,
+.pdfViewer.handwriting-touch-guard,
+#viewerContainer.handwriting-touch-guard,
+.pdf-content-container.handwriting-touch-guard {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
 .handwriting-root {
 	position: absolute;
 	inset: 0;
@@ -1471,6 +1487,56 @@ body [data-handwriting-paper]:not([data-handwriting-paper="dots"]):not([data-han
 
 .handwriting-selection-action-pop button.handwriting-selection-action:hover,
 .handwriting-selection-action-pop button.handwriting-selection-action:focus-visible {
+	background: var(--background-modifier-hover);
+	border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
+}
+
+.handwriting-paste-action-pop {
+	display: none;
+	position: absolute;
+	z-index: 3;
+	align-items: center;
+	justify-content: center;
+	width: max-content;
+	padding: 4px;
+	box-sizing: border-box;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	box-shadow: var(--shadow-s, 0 2px 8px rgba(0, 0, 0, 0.15));
+	pointer-events: auto;
+	touch-action: manipulation;
+}
+
+.handwriting-paste-action-pop.is-showing {
+	display: flex;
+}
+
+.handwriting-paste-action-pop button.handwriting-paste-action {
+	width: 40px;
+	height: 40px;
+	min-width: 40px;
+	min-height: 40px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--text-normal);
+	cursor: pointer;
+	font-size: 0;
+	font-weight: 600;
+}
+
+.handwriting-paste-action-pop button.handwriting-paste-action svg {
+	width: 18px;
+	height: 18px;
+}
+
+.handwriting-paste-action-pop button.handwriting-paste-action:hover,
+.handwriting-paste-action-pop button.handwriting-paste-action:focus-visible {
 	background: var(--background-modifier-hover);
 	border-color: var(--background-modifier-border-hover, var(--background-modifier-border));
 }

@@ -14,6 +14,7 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 
 - Active portable snapshots now keep the two latest recognized SVG versions per handwriting page, while preserving note-linked, recovery-protected, and unrecognized files. The recovery period for erased handwriting is now 2 days.
 - The contextual lasso popup now presents Cut, Copy, Duplicate, Delete, and Style as accessible icons centered on the selected ink, with automatic above/below placement and no toolbar anchoring.
+- Removed the duplicate lasso Copy, Delete, and Paste toolbar buttons. Lasso-mode Apple Pencil holds now reveal a Paste icon beside the hold point; tapping it places copied handwriting there, and the native handwriting-surface touch-callout/loupe is suppressed.
 
 ## 1.10.0 — 2026-11-16
 

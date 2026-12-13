@@ -23,7 +23,7 @@ This release includes:
 - If a portable snapshot update fails, **Bug report: show portable snapshot error** opens a selectable report on iPad with the plugin version, diagnostic revision, failing stage, cleanup operation, affected file, publication outcome, and exception; it does not include note contents.
 - **Restore handwriting from SVG backup** creates a separate editable recovery note. Existing backups recover their visible outline geometry; new snapshots also carry the original editable stroke data. After reviewing the recovery note, **Finish handwriting recovery review** can keep it or replace only the original note's handwriting while preserving the original text.
 - On mobile, the two-finger swipe that invokes Obsidian's **Navigate back** action is disabled, so pinch zooming cannot return to the previous note. Back buttons, commands, and forward navigation remain available.
-- Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Pan, Keyboard mode, and selection/history actions.
+- Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Pan, Keyboard mode, and history actions; lasso Copy/Delete actions are available from the contextual popup.
 - The handwriting toolbar docks in its own row above Markdown notes and PDFs, so it cannot cover the writing surface; collapsing it reduces that reserved row to the compact reopen button.
 - The pen starts at 5 px whenever a new or existing Markdown note is opened; highlighter sizing and existing handwriting are unchanged.
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.
@@ -31,6 +31,9 @@ This release includes:
 - After lassoing handwriting in a Markdown note, tap inside the selection, choose **Style**, then reuse the existing Pen/Highlighter options to edit selected ink colours and thickness. Pen thickness is constrained to 3–7 px; mixed selections keep pen and highlighter changes separate, and the complete style edit is undoable as one operation.
 - After lassoing handwriting in a Markdown note or PDF, tap inside the selection to **Cut**, **Copy**, **Duplicate**, or **Delete** the selected editable strokes. Copy and Cut use the existing handwriting clipboard; Duplicate creates a small offset copy and selects it; each edit is undoable.
 - The lasso action popup uses compact Cut, Copy, Duplicate, Delete, and Style icons with accessible labels. It is centered above the selected ink when possible, flips below near the viewport edge, and no longer extends from the handwriting toolbar.
+- Duplicate lasso Copy, Delete, and Paste buttons are not repeated in the toolbar; Copy, Cut, Duplicate, Delete, and Style remain available from the contextual popup.
+- In Lasso mode, hold the Apple Pencil still on the canvas to reveal a Paste icon beside the hold point. Tap it to place copied handwriting with its centre at that point; moving or releasing without tapping cancels the offer.
+- The native iPad touch-callout/loupe is suppressed on handwriting surfaces while ordinary Markdown and PDF text interactions remain unchanged outside handwriting mode.
 - After lassoing handwriting, drag the bottom-right selection handle with the pen around the selection centre to rotate it. Radial movement from that same handle continues to resize the selection; rotation and resizing each commit as one undoable operation.
 - The lasso selection frame stays oriented with rotated handwriting: its dotted border, corner handles, and rotation cue move together with the selected ink and remain available after the pen is lifted.
 - The contextual lasso action and Style popups follow the selected ink through scrolling, zooming, moving, resizing, and rotation instead of being anchored to the toolbar.
@@ -74,6 +77,10 @@ node --check tools/verify-handwriting-resize.cjs
 node --check tools/verify-handwriting-render-quality.cjs
 node --check tools/patch-toolbar-dock.cjs
 node --check tools/verify-toolbar-dock.cjs
+node --check tools/patch-remove-lasso-toolbar-duplicates.cjs
+node --check tools/verify-lasso-toolbar-duplicates.cjs
+node --check tools/patch-lasso-hold-paste.cjs
+node --check tools/test-lasso-paste-placement.cjs
 node --check tools/verify-fountain-ink.cjs
 node --check tools/verify-fountain-storage.cjs
 node --check tools/verify-fountain-integration.cjs
@@ -159,6 +166,9 @@ node tools/verify-selection-layout.cjs
 node tools/verify-restored-toolbar.cjs
 node tools/verify-whats-new.cjs
 node tools/verify-toolbar-active-state.cjs
+node tools/verify-lasso-toolbar-duplicates.cjs
+node tools/patch-lasso-hold-paste.cjs --check
+node tools/test-lasso-paste-placement.cjs
 node tools/verify-infinite-canvas-migration.cjs
 ```
 

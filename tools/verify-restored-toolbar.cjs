@@ -14,7 +14,7 @@ const end = main.indexOf(endMarker, start);
 assert.ok(start >= 0 && end > start, 'MobileTools toolbar class is missing');
 const toolbar = main.slice(start, end);
 const hash = crypto.createHash('sha256').update(toolbar).digest('hex');
-assert.equal(hash, 'd04b972a2aed6468fae35512094bd89792e9df40c06499464e522fd518d6887b', 'toolbar class differs from the contextual icon-popup baseline');
+assert.equal(hash, 'f539903430d7bd969905ef83bc1450fae46843ad9bb0dfd6839bbad55efee16f', 'toolbar class differs from the contextual icon-popup baseline');
 assert.match(main, /HandwritingSvgRecoveryManager/);
 assert.match(main, /corner=\"top-right\"/);
 assert.match(main, /selectionStyleTabsFor\(e\)/);
