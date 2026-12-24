@@ -1,6 +1,6 @@
 # Changelog
 
-This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.10`.
+This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.11`.
 
 ## Unreleased — 2026-11-18
 
@@ -33,6 +33,12 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 ### Changed
 
 - Undo and Redo now live in a dedicated right-aligned row below the pane header, with the zoom control positioned to their right. The old toolbar expand/collapse control is removed while the existing tool state and touch targets remain intact.
+
+## 1.10.11 — 2026-12-20
+
+### Changed
+
+- Automatic portable snapshot cleanup now permanently deletes eligible snapshot attachments by default. A new Handwriting setting offers **Move to trash** when recoverability is preferred, while internal deletion markers retain their existing cleanup behavior.
 
 ## 1.10.7 — 2026-12-14
 

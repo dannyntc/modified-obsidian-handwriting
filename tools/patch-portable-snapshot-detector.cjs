@@ -80,7 +80,11 @@ if (!bundle.includes('id:"handwriting-restore-svg-backup"')) {
 const portableErrorCommand = 'this.addCommand({id:"handwriting-show-portable-snapshot-error",name:"Bug report: show portable snapshot error",callback:()=>{const report=this.portableSnapshots?.latestErrorText();report?new Xn(this.app,"Portable snapshot error",report).open():new S.Notice("Handwriting: no portable snapshot error recorded")}}),';
 while (bundle.split(portableErrorCommand).length - 1 > 1) bundle = bundle.replace(portableErrorCommand, "");
 const versionedPortableInstallation='this.portableSnapshots=new HandwritingPortableSnapshots(this.app,{version:this.manifest.version}),this.svgRecovery=new HandwritingSvgRecoveryManager(this.app,{portableSnapshots:this.portableSnapshots}),this.swipeBackGuard=new HandwritingSwipeBackGuard(this.app),this.swipeBackGuard.install(),document.body.classList.add("handwriting-installed"),';
-if(!bundle.includes(versionedPortableInstallation)){
+const versionedPortableInstallationWithDeletionMode='this.portableSnapshots=new HandwritingPortableSnapshots(this.app,{version:this.manifest.version}),this.portableSnapshots.setDeletionMode?.(()=>this.settings.portableSnapshotDeletion),this.svgRecovery=new HandwritingSvgRecoveryManager(this.app,{portableSnapshots:this.portableSnapshots}),this.swipeBackGuard=new HandwritingSwipeBackGuard(this.app),this.swipeBackGuard.install(),document.body.classList.add("handwriting-installed"),';
+if(bundle.includes(versionedPortableInstallation)&&!bundle.includes(versionedPortableInstallationWithDeletionMode)) {
+  replaceOnce(versionedPortableInstallation,versionedPortableInstallationWithDeletionMode,"portable snapshot deletion mode accessor");
+}
+if(!bundle.includes(versionedPortableInstallation)&&!bundle.includes(versionedPortableInstallationWithDeletionMode)){
   const existingVersionedInstallation='this.portableSnapshots=new HandwritingPortableSnapshots(this.app,{version:this.manifest.version}),this.swipeBackGuard=new HandwritingSwipeBackGuard(this.app),this.swipeBackGuard.install(),document.body.classList.add("handwriting-installed"),';
   if(bundle.includes(existingVersionedInstallation)) replaceOnce(existingVersionedInstallation,versionedPortableInstallation,"portable snapshot and SVG recovery installation");
   else replaceOnce(

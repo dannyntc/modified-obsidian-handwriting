@@ -4,7 +4,7 @@ An Obsidian community plugin for handwriting, highlighting, erasing, and lasso s
 
 ## Current release
 
-Version `1.10.10`.
+Version `1.10.11`.
 
 This release includes:
 
@@ -20,7 +20,7 @@ This release includes:
 - Finger panning on ink-heavy notes coalesces scroll work onto one animation frame, defers non-edge extent maintenance until the gesture settles, and keeps a wider retained SVG coverage window to reduce redraws.
 - Note editor identity refreshes no longer reset an active note's viewport to the top; transient layout gaps preserve the current scroll position and genuine note switches retain their saved camera behavior.
 - Portable SVG snapshots stored in a comment-free managed HTML block, keeping handwritten notes readable when the plugin is disabled or removed.
-- Portable snapshots refresh automatically when handwriting changes. Active notes keep their two latest recognized SVG snapshots; note-linked, recovery-protected, or unrecognized snapshots are preserved. Snapshots for erased handwriting retain a 2-day recovery period, and confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation.
+- Portable snapshots refresh automatically when handwriting changes. Active notes keep their two latest recognized SVG snapshots; note-linked, recovery-protected, or unrecognized snapshots are preserved. Snapshots for erased handwriting retain a 2-day recovery period, and confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation. Automatic cleanup permanently deletes eligible snapshot attachments by default; change **Automatic snapshot deletion** to **Move to trash** in settings when recoverability is preferred.
 - Snapshot cleanup is safe when note opening, background reconciliation, and note deletion overlap. Existing deletion markers are reused, and notes without handwriting are not rewritten.
 - Infinite canvas is enabled by default. On the first run after this migration, existing saved global and per-note canvas choices are reset once; later choices remain respected.
 - If a portable snapshot update fails, **Bug report: show portable snapshot error** opens a selectable report on iPad with the plugin version, diagnostic revision, failing stage, cleanup operation, affected file, publication outcome, and exception; it does not include note contents.

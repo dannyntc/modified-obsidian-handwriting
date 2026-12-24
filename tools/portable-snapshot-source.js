@@ -101,7 +101,11 @@ var HandwritingPortableSnapshots=(()=>{
       this.protectedSnapshots=new Set;
       this.markerRuns=new Map;
       this.cleanupRuns=new Map;
+      this.deletionMode=typeof options.deletionMode==="function"?options.deletionMode:()=>options.deletionMode;
     }
+
+    setDeletionMode(value){this.deletionMode=typeof value==="function"?value:()=>value}
+    snapshotDeletionMode(){return this.deletionMode?.()==="trash"?"trash":"permanent"}
 
     protectSnapshot(path){if(typeof path==="string")this.protectedSnapshots.add(path)}
     releaseSnapshot(path){this.protectedSnapshots.delete(path)}
@@ -337,6 +341,17 @@ var HandwritingPortableSnapshots=(()=>{
 
     async removeFile(file,operation="remove file",contextPath=null){
       return this.cleanupOperation(operation,file,async()=>{
+        if(this.snapshotDeletionMode()==="trash"){
+          if(typeof this.app.vault.trash!=="function")throw new Error(`Vault cannot move snapshot to trash: ${file.path}`);
+          return this.app.vault.trash(file,true);
+        }
+        if(typeof this.app.vault.delete!=="function")throw new Error(`Vault cannot permanently delete snapshot: ${file.path}`);
+        return this.app.vault.delete(file);
+      },this.publicationContext(contextPath));
+    }
+
+    async removeInternalFile(file,operation="remove internal file",contextPath=null){
+      return this.cleanupOperation(operation,file,async()=>{
         if(typeof this.app.vault.trash==="function")return this.app.vault.trash(file,true);
         if(typeof this.app.vault.delete==="function")return this.app.vault.delete(file);
         throw new Error(`Vault cannot remove ${file.path}`);
@@ -345,7 +360,7 @@ var HandwritingPortableSnapshots=(()=>{
 
     async clearDeleted(pageId,contextPath=null){
       const file=this.app.vault.getAbstractFileByPath(this.tombstonePath(pageId));
-      if(file)await this.removeFile(file,"clear deletion marker",contextPath);
+      if(file)await this.removeInternalFile(file,"clear deletion marker",contextPath);
     }
 
     async cleanupPage(pageId,referenced,live,contextPath=null){
@@ -363,7 +378,7 @@ var HandwritingPortableSnapshots=(()=>{
       if(!live){
         const unreferenced=assets.filter(file=>!referenced.has(file.path)&&!this.protectedSnapshots.has(file.path));
         for(const file of unreferenced)await this.removeFile(file,"remove orphaned snapshot",contextPath);
-        if(tombstone&&unreferenced.length===assets.length)await this.removeFile(tombstone,"remove orphaned deletion marker",contextPath);
+        if(tombstone&&unreferenced.length===assets.length)await this.removeInternalFile(tombstone,"remove orphaned deletion marker",contextPath);
         return;
       }
       const deletedAt=await this.cleanupOperation("read deletion marker",tombstone,()=>this.readTombstone(pageId),this.publicationContext(contextPath));
@@ -374,7 +389,7 @@ var HandwritingPortableSnapshots=(()=>{
           if(referenced.has(file.path)||this.protectedSnapshots.has(file.path))continue;
           if(deletionExpired)await this.removeFile(file,"remove unreferenced snapshot",contextPath);
         }
-        if(tombstone&&deletionExpired)await this.removeFile(tombstone,"remove expired deletion marker",contextPath);
+        if(tombstone&&deletionExpired)await this.removeInternalFile(tombstone,"remove expired deletion marker",contextPath);
         return;
       }
       const retained=new Set(this.latestSnapshotPaths(assets));
