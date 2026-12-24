@@ -3672,3 +3672,79 @@ body.handwriting-installed .handwriting-portable-snapshot { display:none !import
 		grid-template-columns: 1fr;
 	}
 }
+
+/* The handwriting tools share Obsidian's pane action row on wide touch
+   surfaces. The rail is compact, horizontally swipeable, and visually part
+   of the header rather than a second floating toolbar row. */
+.handwriting-toolbar-header-host {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: min(52vw, 520px);
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin-inline: 4px;
+	padding: 2px 0 2px 4px;
+	border-inline-start: 1px solid var(--background-modifier-border);
+	overflow-x: auto;
+	overflow-y: visible;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+	touch-action: pan-x;
+	overscroll-behavior-x: contain;
+	z-index: 20;
+}
+.handwriting-toolbar-header-host::-webkit-scrollbar {
+	display: none;
+}
+.handwriting-toolbar-header-host > .handwriting-mobile-tools {
+	position: relative;
+	top: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	left: auto !important;
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+	width: max-content;
+	max-width: none;
+	margin: 0;
+	padding: 0 2px 0 0;
+	gap: 2px;
+	background: transparent;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	opacity: 1;
+	transform: none !important;
+}
+.handwriting-toolbar-header-host > .handwriting-pen-pill {
+	position: relative;
+	top: auto !important;
+	right: auto !important;
+	bottom: auto !important;
+	left: auto !important;
+	flex: 0 0 auto;
+	margin: 0 2px 0 0;
+	transform: none !important;
+}
+.handwriting-toolbar-header-host .handwriting-tools-grip,
+.handwriting-toolbar-header-host .handwriting-mobile-tools-more {
+	display: none !important;
+}
+.handwriting-toolbar-header-host .handwriting-mobile-tools-divider {
+	align-self: center;
+	width: 1px;
+	height: 24px;
+}
+.handwriting-toolbar-header-host .handwriting-mobile-tool {
+	flex: 0 0 auto;
+}
+@media (max-width: 700px) {
+	.handwriting-toolbar-header-host {
+		max-width: min(48vw, 360px);
+		margin-inline: 2px;
+		padding-inline-start: 2px;
+	}
+}

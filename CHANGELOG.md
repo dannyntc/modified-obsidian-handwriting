@@ -1,6 +1,6 @@
 # Changelog
 
-This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.7`.
+This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.8`.
 
 ## Unreleased — 2026-11-18
 
@@ -8,13 +8,19 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 
 - Added an opt-in, bounded handwriting performance recorder for diagnosing intermittent writing latency. It separates input, live rendering, redraw/layout, SVG, autosave, and portable snapshot timings and reports animation-frame gaps without retaining note content or coordinates.
 - Added Cut, Copy, Duplicate, and Delete actions to the contextual lasso-selection popup for Markdown notes and PDFs. Duplicate creates an offset editable copy, while existing clipboard and keyboard workflows remain available.
-- Added a top dock for the handwriting toolbar in Markdown notes and PDFs. The writing viewport reserves the dock's height, and collapsing the toolbar returns most of that space to the page.
+- Added an iPad pane-header toolbar for Markdown notes and PDFs. The tools share Obsidian's existing right-side actions row, scroll horizontally when the header is narrow, and fall back to the top dock when the pane header is unavailable.
 
 ### Changed
 
 - Active portable snapshots now keep the two latest recognized SVG versions per handwriting page, while preserving note-linked, recovery-protected, and unrecognized files. The recovery period for erased handwriting is now 2 days.
 - The contextual lasso popup now presents Cut, Copy, Duplicate, Delete, and Style as accessible icons centered on the selected ink, with automatic above/below placement and no toolbar anchoring.
 - Removed the duplicate lasso Copy, Delete, and Paste toolbar buttons. Lasso-mode Apple Pencil holds now reveal a Paste icon beside the hold point; tapping it places copied handwriting there, and the native handwriting-surface touch-callout/loupe is suppressed.
+
+## 1.10.8 — 2026-12-19
+
+### Added
+
+- Added an iPad pane-header toolbar for Markdown notes and PDFs. The tools share Obsidian's existing right-side actions row, scroll horizontally when the header is narrow, and fall back to the top dock when the pane header is unavailable.
 
 ## 1.10.7 — 2026-12-14
 
