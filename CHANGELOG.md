@@ -1,6 +1,6 @@
 # Changelog
 
-This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.11`.
+This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.12`.
 
 ## Unreleased — 2026-11-18
 
@@ -15,6 +15,12 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 - Active portable snapshots now keep the two latest recognized SVG versions per handwriting page, while preserving note-linked, recovery-protected, and unrecognized files. The recovery period for erased handwriting is now 2 days.
 - The contextual lasso popup now presents Cut, Copy, Duplicate, Delete, and Style as accessible icons centered on the selected ink, with automatic above/below placement and no toolbar anchoring.
 - Removed the duplicate lasso Copy, Delete, and Paste toolbar buttons. Lasso-mode Apple Pencil holds now reveal a Paste icon beside the hold point; tapping it places copied handwriting there, and the native handwriting-surface touch-callout/loupe is suppressed.
+
+## 1.10.7 — 2026-12-14
+
+### Fixed
+
+- Note editor identity refreshes no longer reset an active note's viewport to the top. Transient layout gaps preserve the current scroll position, while genuine note switches retain their saved camera behavior.
 
 ## 1.10.8 — 2026-12-19
 
@@ -40,11 +46,11 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 
 - Automatic portable snapshot cleanup now permanently deletes eligible snapshot attachments by default. A new Handwriting setting offers **Move to trash** when recoverability is preferred, while internal deletion markers retain their existing cleanup behavior.
 
-## 1.10.7 — 2026-12-14
+## 1.10.12 — 2026-12-25
 
 ### Fixed
 
-- Note editor identity refreshes no longer reset an active note's viewport to the top. Transient layout gaps preserve the current scroll position, while genuine note switches retain their saved camera behavior.
+- Fixed zooming below 100% leaving a blank region at the bottom of the note viewport. Docked layout height now remains in pane coordinates across zoom levels.
 
 ## 1.10.0 — 2026-11-16
 

@@ -4,7 +4,7 @@ An Obsidian community plugin for handwriting, highlighting, erasing, and lasso s
 
 ## Current release
 
-Version `1.10.11`.
+Version `1.10.12`.
 
 This release includes:
 
@@ -18,6 +18,7 @@ This release includes:
 - A permanent note-local SVG layer for completed handwriting. It stays outside the scaled editor for crisp 100–150% presentation, remains clipped to the note viewport, and cannot cover sidebars or app chrome. Canvas remains available as the compatibility fallback and continues to handle live Pencil ink.
 - SVG panning keeps the camera viewport and displayed crop separate, so handwriting retains its size while the note moves.
 - Finger panning on ink-heavy notes coalesces scroll work onto one animation frame, defers non-edge extent maintenance until the gesture settles, and keeps a wider retained SVG coverage window to reduce redraws.
+- Zooming below 100% no longer leaves a zoom-dependent blank region at the bottom of the note viewport.
 - Note editor identity refreshes no longer reset an active note's viewport to the top; transient layout gaps preserve the current scroll position and genuine note switches retain their saved camera behavior.
 - Portable SVG snapshots stored in a comment-free managed HTML block, keeping handwritten notes readable when the plugin is disabled or removed.
 - Portable snapshots refresh automatically when handwriting changes. Active notes keep their two latest recognized SVG snapshots; note-linked, recovery-protected, or unrecognized snapshots are preserved. Snapshots for erased handwriting retain a 2-day recovery period, and confirmed snapshots belonging to deleted notes are cleaned up automatically, including during retrospective startup reconciliation. Automatic cleanup permanently deletes eligible snapshot attachments by default; change **Automatic snapshot deletion** to **Move to trash** in settings when recoverability is preferred.

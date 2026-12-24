@@ -20,12 +20,46 @@ function ensure(source, marker, label) {
 }
 
 if (main.includes('this.docked=n.dock==="top"')) {
+  const dockWiring = [
+    [
+      'fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn(),dock:"top",onDockResize:()=>this.handleResize()},{supportedCommands:',
+      'fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn()},{dock:"top",onDockResize:()=>this.handleResize(),supportedCommands:',
+      "Markdown toolbar dock argument wiring",
+    ],
+    [
+      'hasTouch:()=>vn(),dock:"top",onDockResize:()=>{this.invalidateProbe(),this.schedule()}}),this.tools.setCorner(Nn())',
+      'hasTouch:()=>vn()},{dock:"top",onDockResize:()=>{this.invalidateProbe(),this.schedule()}}),this.tools.setCorner(Nn())',
+      "PDF toolbar dock argument wiring",
+    ],
+  ];
+  let changed = false;
+  const wrongDockHeightFormula = 'o=Math.max(1,r)*this.pinchScaleNow';
+  const correctDockHeightFormula = 'o=Math.max(1,r)';
+  if (main.includes(wrongDockHeightFormula)) {
+    if (checkOnly) throw new Error("Missing zoom-independent dock height formula");
+    main = main.replace(wrongDockHeightFormula, correctDockHeightFormula);
+    changed = true;
+  }
+  for (const [wrong, right, label] of dockWiring) {
+    if (!main.includes(wrong)) continue;
+    if (checkOnly) throw new Error(`Missing ${label}`);
+    main = main.replace(wrong, right);
+    changed = true;
+  }
+  for (const [, right, label] of dockWiring) {
+    const compatibleHeaderWiring = label === "Markdown toolbar dock argument wiring" &&
+      main.includes('fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn()},{dock:"top",onDockResize:()=>this.handleResize(),headerHost:');
+    const compatiblePdfHeaderWiring = label === "PDF toolbar dock argument wiring" &&
+      main.includes('hasTouch:()=>vn()},{dock:"top",onDockResize:()=>{this.invalidateProbe(),this.schedule()},headerHost:');
+    if (!main.includes(right) && !compatibleHeaderWiring && !compatiblePdfHeaderWiring) ensure(main, right, label);
+  }
+  ensure(main, correctDockHeightFormula, "zoom-independent dock height formula");
   const directResizeCall = 'handleResize(){this.syncToolbarDockLayout(),';
   const optionalResizeCall = 'handleResize(){this.syncToolbarDockLayout?.(),';
   if (main.includes(directResizeCall)) {
     if (checkOnly) throw new Error("Missing optional toolbar dock resize call");
     main = main.replace(directResizeCall, optionalResizeCall);
-    fs.writeFileSync(mainPath, main);
+    changed = true;
   }
   for (const marker of [
     'handwriting-toolbar-dock-host',
@@ -38,6 +72,7 @@ if (main.includes('this.docked=n.dock==="top"')) {
   ensure(styles, '.handwriting-toolbar-dock-host > .cm-editor.handwriting-note-viewport', "Markdown dock layout");
   ensure(styles, '.handwriting-toolbar-dock-host > .pdf-viewer-container', "PDF dock layout");
   new vm.Script(main, { filename: mainPath });
+  if (changed && !checkOnly) fs.writeFileSync(mainPath, main);
   console.log(checkOnly ? "" : "Toolbar dock already present");
   process.exit(0);
 }
@@ -115,7 +150,7 @@ main = replaceOnce(
 main = replaceOnce(
   main,
   'handleResize(){this.settledSvgGeometryCache=null,(!this.pinchPreview&&!this.activeSvgStroke?.report?.().active)&&this.exitSettledSvgPresentation?.("resize");',
-  'syncToolbarDockLayout(){let e=this.viewportLayout,t=this.mobileTools;if(!e||!t?.docked||this.frame.locked)return;let n=e.parent,r=n.clientHeight-t.dockHeight(),s=n.clientHeight,o=Math.max(1,r)*this.pinchScaleNow;if(!(r>0)||Math.abs(e.height-o)<.5&&e.paneHeight===s)return;let a=this.view.scrollDOM,l=a.scrollLeft,c=a.scrollTop;e.height=o,e.paneHeight=s;let h=this.measureNaturalColumn({width:e.width,height:o});h.column>0&&(e.column=h.column,e.columnBox=h.columnBox,e.gutterX=h.gutterX,e.sizerColumn=h.sizerColumn,e.columnInset=h.columnInset,e.ownLines=h.ownLines,e.left=h.left,e.right=h.right),e.columnLocal=h.columnLocal,e.columnReserve=h.columnReserve,e.columnAuto=h.columnAuto,this.applyViewportBox(this.pinchScaleNow),a.scrollLeft=l,a.scrollTop=c}handleResize(){this.syncToolbarDockLayout?.(),this.settledSvgGeometryCache=null,(!this.pinchPreview&&!this.activeSvgStroke?.report?.().active)&&this.exitSettledSvgPresentation?.("resize");',
+  'syncToolbarDockLayout(){let e=this.viewportLayout,t=this.mobileTools;if(!e||!t?.docked||this.frame.locked)return;let n=e.parent,r=n.clientHeight-t.dockHeight(),s=n.clientHeight,o=Math.max(1,r);if(!(r>0)||Math.abs(e.height-o)<.5&&e.paneHeight===s)return;let a=this.view.scrollDOM,l=a.scrollLeft,c=a.scrollTop;e.height=o,e.paneHeight=s;let h=this.measureNaturalColumn({width:e.width,height:o});h.column>0&&(e.column=h.column,e.columnBox=h.columnBox,e.gutterX=h.gutterX,e.sizerColumn=h.sizerColumn,e.columnInset=h.columnInset,e.ownLines=h.ownLines,e.left=h.left,e.right=h.right),e.columnLocal=h.columnLocal,e.columnReserve=h.columnReserve,e.columnAuto=h.columnAuto,this.applyViewportBox(this.pinchScaleNow),a.scrollLeft=l,a.scrollTop=c}handleResize(){this.syncToolbarDockLayout?.(),this.settledSvgGeometryCache=null,(!this.pinchPreview&&!this.activeSvgStroke?.report?.().active)&&this.exitSettledSvgPresentation?.("resize");',
   "note dock viewport resize",
 );
 
@@ -129,14 +164,14 @@ main = replaceOnce(
 main = replaceOnce(
   main,
   'fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn()},{supportedCommands:',
-  'fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn(),dock:"top",onDockResize:()=>this.handleResize()},{supportedCommands:',
+  'fingerInkAvailable:()=>W.Platform.isIosApp&&W.Platform.isPhone,prepareFingerInk:()=>this.prepareFingerInk(),hasTouch:()=>vn()},{dock:"top",onDockResize:()=>this.handleResize(),supportedCommands:',
   "note toolbar dock option",
 );
 
 main = replaceOnce(
   main,
   'hasTouch:()=>vn()}),this.tools.setCorner(Nn())',
-  'hasTouch:()=>vn(),dock:"top",onDockResize:()=>{this.invalidateProbe(),this.schedule()}}),this.tools.setCorner(Nn())',
+  'hasTouch:()=>vn()},{dock:"top",onDockResize:()=>{this.invalidateProbe(),this.schedule()}}),this.tools.setCorner(Nn())',
   "PDF toolbar dock option",
 );
 
