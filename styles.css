@@ -3748,3 +3748,101 @@ body.handwriting-installed .handwriting-portable-snapshot { display:none !import
 		padding-inline-start: 2px;
 	}
 }
+
+/* History controls sit in a dedicated row immediately below the pane header.
+   The buttons remain owned by the main toolbar instance so command state stays
+   synchronized, but they never compete with the horizontally swipeable rail. */
+.workspace-leaf-content > .handwriting-history-row {
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 2px;
+	min-width: 0;
+	min-height: 38px;
+	padding: 2px max(4px, env(safe-area-inset-right, 0px)) 2px 8px;
+	background: var(--background-secondary);
+	border-top: 1px solid var(--background-modifier-border);
+	border-bottom: 1px solid var(--background-modifier-border);
+	touch-action: manipulation;
+}
+.workspace-leaf-content > .handwriting-history-row + .view-content {
+	min-height: 0;
+	flex: 1 1 auto;
+}
+.handwriting-history-row .handwriting-mobile-tool {
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	margin: 0;
+}
+
+/* Pane toolbars stay fully expanded; the old chevron is no longer part of
+   the user-facing control surface. */
+.handwriting-toolbar-header-host .handwriting-tools-collapse,
+.handwriting-toolbar-dock .handwriting-tools-collapse {
+	display: none !important;
+}
+
+/* Undo, Redo, and Zoom share a compact overlay on the note surface. */
+.handwriting-history-overlay {
+	flex-direction: row;
+	direction: ltr;
+	position: absolute;
+	top: 8px;
+	right: max(8px, env(safe-area-inset-right, 0px));
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+	min-width: 0;
+	pointer-events: none;
+	touch-action: manipulation;
+}
+.handwriting-history-overlay > * { pointer-events: auto; }
+.handwriting-history-overlay .handwriting-mobile-tool {
+	order: 0;
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	margin: 0;
+}
+.workspace-leaf-content > .handwriting-history-row { display: none !important; }
+
+
+/* The note zoom control lives with Undo/Redo in the fixed row rather than
+   floating over the writing surface. Keep the same native button language,
+   touch target, and right-edge alignment as the history controls. */
+.handwriting-history-overlay .handwriting-note-viewport-controls {
+	order: 1;
+	position: static;
+	inset: auto;
+	z-index: auto;
+	flex: 0 0 auto;
+	gap: 2px;
+	margin-inline-start: 12px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	contain: none;
+	max-width: none;
+	overflow: visible;
+	transform: none !important;
+	will-change: auto;
+	transition: none;
+}
+.handwriting-history-overlay .handwriting-note-viewport-controls button {
+	box-sizing: border-box;
+	min-width: 64px;
+	width: 64px;
+	height: 32px;
+	padding: 0 8px;
+	font-size: 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+}

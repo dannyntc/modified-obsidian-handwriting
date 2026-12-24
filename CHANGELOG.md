@@ -1,6 +1,6 @@
 # Changelog
 
-This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.9`.
+This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.10`.
 
 ## Unreleased — 2026-11-18
 
@@ -27,6 +27,12 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 ### Fixed
 
 - Write/Type mode transitions now explicitly refresh the note viewport and repaint state, preventing the note from appearing blank until a later touch or pan.
+
+## 1.10.10 — 2026-12-20
+
+### Changed
+
+- Undo and Redo now live in a dedicated right-aligned row below the pane header, with the zoom control positioned to their right. The old toolbar expand/collapse control is removed while the existing tool state and touch targets remain intact.
 
 ## 1.10.7 — 2026-12-14
 

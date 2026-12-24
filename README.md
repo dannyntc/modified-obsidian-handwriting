@@ -4,7 +4,7 @@ An Obsidian community plugin for handwriting, highlighting, erasing, and lasso s
 
 ## Current release
 
-Version `1.10.9`.
+Version `1.10.10`.
 
 This release includes:
 
@@ -27,7 +27,7 @@ This release includes:
 - **Restore handwriting from SVG backup** creates a separate editable recovery note. Existing backups recover their visible outline geometry; new snapshots also carry the original editable stroke data. After reviewing the recovery note, **Finish handwriting recovery review** can keep it or replace only the original note's handwriting while preserving the original text.
 - On mobile, the two-finger swipe that invokes Obsidian's **Navigate back** action is disabled, so pinch zooming cannot return to the previous note. Back buttons, commands, and forward navigation remain available.
 - Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Keyboard mode, and history actions; Pan remains available through its command and hotkey, while lasso Copy/Delete actions are available from the contextual popup.
-- On iPad, the handwriting toolbar integrates into the pane's existing right-side actions row, with a compact horizontally swipeable tool rail. If the pane header is unavailable, the toolbar falls back to the top dock.
+- On iPad, the handwriting toolbar integrates into the pane's existing right-side actions row, with a compact horizontally swipeable tool rail. The expand/collapse arrow is removed, while Undo and Redo live in a right-aligned row directly below the pane header. If the pane header is unavailable, the toolbar falls back to the top dock.
 - The pen starts at 5 px whenever a new or existing Markdown note is opened; highlighter sizing and existing handwriting are unchanged.
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.
 - After an erase gesture ends, the selected tool automatically returns to the pen or highlighter that was active before erasing.

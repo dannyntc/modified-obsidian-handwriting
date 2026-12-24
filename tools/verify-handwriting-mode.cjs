@@ -50,7 +50,7 @@ assert.match(bundle, /handwriting:mode-typing/);
 assert.match(bundle, /this\.mobileTools=new xt\(this\.chromeHost\(\),\{exec:s=>/,
   "the toolbar host callbacks must be the constructor's second argument",
 );
-assert.match(bundle, /\},\{dock:"top",onDockResize:\(\)=>this\.handleResize\(\),headerHost:findHandwritingViewActions\(this\.chromeHost\(\)\),supportedCommands:new Set\(\[\.\.\.ps\.map/,
+assert.match(bundle, /\},\{dock:"top",onDockResize:\(\)=>this\.handleResize\(\),headerHost:findHandwritingViewActions\(this\.chromeHost\(\)\),historyHost:findHandwritingHistoryHost\(this\.chromeHost\(\)\),supportedCommands:new Set\(\[\.\.\.ps\.map/,
   "the mode button definitions must be the constructor's options argument",
 );
 assert.match(bundle, /excludedCommands:new Set\(\[ai\]\)/);
