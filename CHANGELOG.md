@@ -1,6 +1,6 @@
 # Changelog
 
-This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.8`.
+This history reconstructs the changes made after the installed `1.4.23` bundle. The release periods are based on the preserved baseline, implementation plans/specifications, checkpoints, and verification records. The intermediate versions are historical groupings; the current distributable bundle is `1.10.9`.
 
 ## Unreleased — 2026-11-18
 
@@ -21,6 +21,12 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 ### Added
 
 - Added an iPad pane-header toolbar for Markdown notes and PDFs. The tools share Obsidian's existing right-side actions row, scroll horizontally when the header is narrow, and fall back to the top dock when the pane header is unavailable.
+
+## 1.10.9 — 2026-12-19
+
+### Fixed
+
+- Write/Type mode transitions now explicitly refresh the note viewport and repaint state, preventing the note from appearing blank until a later touch or pan.
 
 ## 1.10.7 — 2026-12-14
 

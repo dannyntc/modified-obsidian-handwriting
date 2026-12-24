@@ -4,7 +4,7 @@ An Obsidian community plugin for handwriting, highlighting, erasing, and lasso s
 
 ## Current release
 
-Version `1.10.8`.
+Version `1.10.9`.
 
 This release includes:
 
@@ -194,7 +194,7 @@ To investigate writing latency, enable **Developer diagnostics**, reload the plu
 
 Each Markdown note editor shows a **Handwriting / Typing** mode control. The mode is global across open notes: Handwriting starts selected whenever the plugin loads, and switching modes updates every open note and notes opened afterward.
 
-In Handwriting mode, note text input, paste, cut, drag-and-drop, and IME composition are blocked, and tapping the note does not focus the editor or open the keyboard. In Typing mode, normal Markdown editing is restored while the handwriting toolbar is hidden and handwriting commands are disabled. Existing text and handwriting remain visible and preserved in both modes.
+In Handwriting mode, note text input, paste, cut, drag-and-drop, and IME composition are blocked, and tapping the note does not focus the editor or open the keyboard. In Typing mode, normal Markdown editing is restored while the handwriting toolbar is hidden and handwriting commands are disabled. Mode transitions explicitly re-measure the note viewport so existing text and handwriting remain visible and preserved in both modes.
 
 ## Repository contents
 

@@ -38,6 +38,9 @@ assert.match(source, /EditorView\.editable/);
 assert.match(source, /new Qe\.Compartment/);
 assert.match(source, /focusin/);
 assert.match(source, /attachToolbar/);
+assert.match(source, /refreshEditorAfterModeChange/);
+assert.match(source, /view\.requestMeasure/);
+assert.match(source, /editor\.handleResize/);
 assert.match(source, /handwriting-mode-option/);
 assert.match(source, /isNoteToolbarCompatible/);
 assert.doesNotMatch(source, /handwriting-mode-toggle/);
@@ -47,7 +50,7 @@ assert.match(bundle, /handwriting:mode-typing/);
 assert.match(bundle, /this\.mobileTools=new xt\(this\.chromeHost\(\),\{exec:s=>/,
   "the toolbar host callbacks must be the constructor's second argument",
 );
-assert.match(bundle, /\},\{supportedCommands:new Set\(\[\.\.\.ps\.map/,
+assert.match(bundle, /\},\{dock:"top",onDockResize:\(\)=>this\.handleResize\(\),headerHost:findHandwritingViewActions\(this\.chromeHost\(\)\),supportedCommands:new Set\(\[\.\.\.ps\.map/,
   "the mode button definitions must be the constructor's options argument",
 );
 assert.match(bundle, /excludedCommands:new Set\(\[ai\]\)/);
@@ -231,13 +234,23 @@ const openTip = fakeDocument.createElement();
 openTip.classList.add("handwriting-strip-tip", "is-showing");
 runtimeRoot.queryResults = [openSlider, openTip];
 const dispatches = [];
+const modeMeasures = [];
+let modeResizeCount = 0;
+let modeScheduleCount = 0;
+let modeRepaintCount = 0;
 const stableChromeHost = fakeDocument.createElement();
 const runtimeEditor = {
   view: {
     state: { facet: () => true },
     contentDOM,
+    dom: runtimeRoot,
+    scrollDOM: { scrollLeft: 123, scrollTop: 456 },
     dispatch: (transaction) => dispatches.push(transaction),
+    requestMeasure: (measure) => measure?.write && modeMeasures.push(measure),
   },
+  handleResize: () => { modeResizeCount += 1; },
+  schedule: () => { modeScheduleCount += 1; },
+  scheduleRepaint: () => { modeRepaintCount += 1; },
   mobileTools: {
     setMoreOpen: () => { runtimeEditor.moreClosed = true; },
     closeInkSliders: () => { runtimeEditor.slidersClosed = true; },
@@ -315,6 +328,13 @@ assert.ok(blurCount > 0, "handwriting mode blurs the note editor");
 runtimeMode.set("typing");
 assert.equal(contentDOM.getAttribute("inputmode"), null, "typing mode restores an absent inputmode attribute");
 assert.equal(editableValues.at(-1), true, "typing mode restores editability");
+assert.ok(modeMeasures.length > 0, "typing mode schedules a note layout refresh");
+modeMeasures.at(-1).write();
+assert.ok(modeResizeCount > 0, "typing mode refreshes the note viewport geometry");
+assert.ok(modeScheduleCount > 0, "typing mode schedules a note update");
+assert.ok(modeRepaintCount > 0, "typing mode schedules a handwriting repaint");
+assert.equal(runtimeEditor.view.scrollDOM.scrollLeft, 123, "typing mode preserves horizontal note scroll");
+assert.equal(runtimeEditor.view.scrollDOM.scrollTop, 456, "typing mode preserves vertical note scroll");
 assert.equal(modePenButton.disabled, false, "typing re-enables the handwriting icon");
 assert.equal(modeKeyboardButton.disabled, true, "typing disables the active keyboard icon");
 assert.equal(modeKeyboardButton.classList.contains("is-active"), true, "typing marks the keyboard icon active");
@@ -326,6 +346,8 @@ let prevented = false;
 let stopped = false;
 runtimeMode.set("handwriting");
 assert.equal(contentDOM.getAttribute("inputmode"), "none", "handwriting mode reapplies keyboard suppression");
+assert.ok(modeMeasures.length > 1, "handwriting mode schedules a note layout refresh");
+modeMeasures.at(-1).write();
 runtimeRoot.dispatch("focusin", {
   target: contentDOM,
   preventDefault: () => { prevented = true; },

@@ -158,16 +158,20 @@ replaceEvery(
   2,
   "finger ink mode gate",
 );
-replaceOnce(
-  "var UC=ps.filter(i=>i.shownOn!==void 0),Eb=!1,KC=160,xt=class{constructor(e,t,n={}){this.host=t;let r=n.preview===!0;",
-  "var UC=ps.filter(i=>i.shownOn!==void 0),Eb=!1,KC=160,xt=class{constructor(e,t,n={}){this.host=t,this.excludedCommands=n.excludedCommands??new Set;let r=n.preview===!0;",
-  "toolbar excluded command state",
-);
-replaceOnce(
-  "for(let d of[...ps,...n.additionalButtons??[]]){if(n.supportedCommands&&!n.supportedCommands.has(d.commandId)||!(d.shownOn?.(t)??!0))continue;",
-  "for(let d of[...ps,...n.additionalButtons??[]]){if(this.excludedCommands.has(d.commandId)||n.supportedCommands&&!n.supportedCommands.has(d.commandId)||!(d.shownOn?.(t)??!0))continue;",
-  "toolbar excluded command filtering",
-);
+if (!bundle.includes("this.historyHost=n.historyHost??null")) {
+  replaceOnce(
+    "var UC=ps.filter(i=>i.shownOn!==void 0),Eb=!1,KC=160,xt=class{constructor(e,t,n={}){this.host=t;let r=n.preview===!0;",
+    "var UC=ps.filter(i=>i.shownOn!==void 0),Eb=!1,KC=160,xt=class{constructor(e,t,n={}){this.host=t,this.excludedCommands=n.excludedCommands??new Set;let r=n.preview===!0;",
+    "toolbar excluded command state",
+  );
+}
+if (!bundle.includes("f=!!(this.historyHost&&this.historyCommands.has(d.commandId))")) {
+  replaceOnce(
+    "for(let d of[...ps,...n.additionalButtons??[]]){if(n.supportedCommands&&!n.supportedCommands.has(d.commandId)||!(d.shownOn?.(t)??!0))continue;",
+    "for(let d of[...ps,...n.additionalButtons??[]]){if(this.excludedCommands.has(d.commandId)||n.supportedCommands&&!n.supportedCommands.has(d.commandId)||!(d.shownOn?.(t)??!0))continue;",
+    "toolbar excluded command filtering",
+  );
+}
 replaceOneOf([
   "for(let E of this.rowOrder)this.buttons.some(A=>A.el===E)||(k+=E.offsetWidth+t);let P=this.buttons.map(({el:E,spec:A})=>({id:A.commandId,width:E.offsetWidth+t}));c=Jg",
   "for(let E of this.rowOrder){let A=this.buttons.find(P=>P.el===E);A?.spec.pinned||(k+=E.offsetWidth+t)}let P=this.buttons.filter(({spec:E})=>!E.pinned).map(({el:E,spec:A})=>({id:A.commandId,width:E.offsetWidth+t}));c=Jg",
@@ -226,11 +230,14 @@ replaceOnce(
   "unmount(){HandwritingMode.detachEditor(this),this.clearActiveSvgStroke?.(),",
   "mode control unmount",
 );
-replaceOnce(
-  "document.body.classList.add(\"handwriting-installed\"),this.register(()=>{document.body.classList.remove(\"handwriting-installed\"),this.portableSnapshots?.destroy()})",
-  "document.body.classList.add(\"handwriting-installed\"),this.register(()=>{HandwritingMode.reset()}),this.register(()=>{document.body.classList.remove(\"handwriting-installed\"),this.portableSnapshots?.destroy()})",
-  "mode reset on unload",
-);
+const currentUnload = 'document.body.classList.add("handwriting-installed"),this.register(()=>{HandwritingMode.reset()}),this.register(()=>{this.performanceRecorder?.destroy(),this.svgRecovery?.destroy(),this.swipeBackGuard?.destroy(),document.body.classList.remove("handwriting-installed"),this.portableSnapshots?.destroy()})';
+if (!bundle.includes(currentUnload)) {
+  replaceOnce(
+    "document.body.classList.add(\"handwriting-installed\"),this.register(()=>{document.body.classList.remove(\"handwriting-installed\"),this.portableSnapshots?.destroy()})",
+    "document.body.classList.add(\"handwriting-installed\"),this.register(()=>{HandwritingMode.reset()}),this.register(()=>{document.body.classList.remove(\"handwriting-installed\"),this.portableSnapshots?.destroy()})",
+    "mode reset on unload",
+  );
+}
 
 new vm.Script(bundle, { filename: bundlePath });
 

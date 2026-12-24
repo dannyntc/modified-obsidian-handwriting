@@ -163,6 +163,44 @@ var HandwritingMode = (() => {
     }
   }
 
+  function refreshEditorAfterModeChange(editor) {
+    const view = editor?.view;
+    if (!view) return;
+    const scrollDOM = view.scrollDOM;
+    const left = Number.isFinite(scrollDOM?.scrollLeft) ? scrollDOM.scrollLeft : null;
+    const top = Number.isFinite(scrollDOM?.scrollTop) ? scrollDOM.scrollTop : null;
+    const restoreScroll = () => {
+      if (!scrollDOM) return;
+      if (left !== null) scrollDOM.scrollLeft = left;
+      if (top !== null) scrollDOM.scrollTop = top;
+    };
+    const refresh = () => {
+      if (editor.__handwritingModeDispose === undefined) return;
+      try {
+        editor.handleResize?.();
+        editor.schedule?.();
+        editor.scheduleRepaint?.("handwriting-mode");
+        view.requestMeasure?.();
+      } catch (error) {
+        console.error("[handwriting] could not refresh the note after mode change", error);
+      } finally {
+        restoreScroll();
+      }
+    };
+    if (typeof view.requestMeasure === "function") {
+      try {
+        editor.__handwritingModeMeasureKey ??= {};
+        view.requestMeasure({ key: editor.__handwritingModeMeasureKey, read: () => null, write: refresh });
+        return;
+      } catch (error) {
+        console.error("[handwriting] could not schedule the note mode refresh", error);
+      }
+    }
+    const win = view.dom?.ownerDocument?.defaultView;
+    if (typeof win?.requestAnimationFrame === "function") win.requestAnimationFrame(refresh);
+    else refresh();
+  }
+
   function restoreEditorEditable(editor) {
     const state = editor?.__handwritingModeEditable;
     const view = editor?.view;
@@ -355,6 +393,7 @@ var HandwritingMode = (() => {
       button.setAttribute("aria-disabled", String(active));
     }
     syncDocument(root.ownerDocument);
+    refreshEditorAfterModeChange(editor);
     toolbar?.refresh?.();
   }
 
