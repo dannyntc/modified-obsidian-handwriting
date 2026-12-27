@@ -41,6 +41,21 @@ if (!ink.isFountain({ inkStyle: "fountain-v2" })) throw new Error("fountain-v2 w
 if (ink.resolveOptions({ inkStyle: "fountain-v2" }).style !== "fountain-v2") {
   throw new Error("fountain-v2 did not select its pressure profile");
 }
+if (!ink.isFountain({ inkStyle: "fountain-v3" })) throw new Error("fountain-v3 was not recognized");
+if (ink.resolveOptions({ inkStyle: "fountain-v3" }).style !== "fountain-v3") {
+  throw new Error("fountain-v3 did not select its directional profile");
+}
+if (ink.resolveOptions({ inkStyle: "fountain-v2" }).pressureProfile !== ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile) {
+  throw new Error("fountain-v3 did not reuse the fountain-v2 pressure profile");
+}
+if (ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.minWidthFactor !== .2
+  || ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.maxWidthFactor !== 1.1
+  || ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.pressureExponent !== 1.15) {
+  throw new Error("fountain-v3 pressure parameters diverged from fountain-v2");
+}
+if (ink.resolveOptions({ inkStyle: "fountain-v3", inkNibAngle: 225 }).nibAngleDegrees !== 45) {
+  throw new Error("fountain-v3 nib angle was not normalized");
+}
 
 const constantPressure = pressure => [
   { x: 0, y: 0, pressure, t: 0 },
@@ -64,6 +79,64 @@ pressureOffStroke.pressureSensitivity = "off";
 const pressureOff = ink.build(pressureOffStroke, 2);
 if (pressureOff.slice(2).some(point => Math.abs(point.hw - pressureOff[2].hw) > 1e-9)) {
   throw new Error("pressure-off fountain-v2 stroke is not uniform");
+}
+
+const directionalStroke = (points, inkNibAngle = 45) => ({
+  ...stroke(points, "fountain-v3"),
+  width: 10,
+  inkNibAngle,
+});
+const thinDiagonal = ink.build(directionalStroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 100, y: 100, pressure: .5, t: 1000 },
+]), 2);
+const broadDiagonal = ink.build(directionalStroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 100, y: -100, pressure: .5, t: 1000 },
+]), 2);
+const thinWidth = thinDiagonal[thinDiagonal.length - 1].hw;
+const broadWidth = broadDiagonal[broadDiagonal.length - 1].hw;
+if (Math.abs(broadWidth / thinWidth - 1.3) > 1e-9) {
+  throw new Error(`fountain-v3 directional contrast is not 1.30: ${broadWidth / thinWidth}`);
+}
+const horizontal = ink.build(directionalStroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 100, y: 0, pressure: .5, t: 1000 },
+]), 2);
+const vertical = ink.build(directionalStroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 0, y: 100, pressure: .5, t: 1000 },
+]), 2);
+if (Math.abs(horizontal[horizontal.length - 1].hw - vertical[vertical.length - 1].hw) > 1e-9) {
+  throw new Error("fountain-v3 horizontal and vertical widths differ");
+}
+const neutralDelta = Math.asin(Math.sqrt((1.15 * 1.15 - 1) / (1.3 * 1.3 - 1)));
+const neutralAngle = 90 - neutralDelta * 180 / Math.PI;
+const matchingV2 = ink.build({
+  ...stroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 0, y: 100, pressure: .5, t: 1000 },
+  ], "fountain-v2"),
+  width: 10,
+}, 2);
+const matchingV3 = ink.build(directionalStroke([
+  { x: 0, y: 0, pressure: .5, t: 0 },
+  { x: 0, y: 100, pressure: .5, t: 1000 },
+], neutralAngle), 2);
+if (Math.abs(matchingV2[matchingV2.length - 1].hw - matchingV3[matchingV3.length - 1].hw) > 1e-9) {
+  throw new Error("fountain-v3 did not retain fountain-v2 geometry at a neutral nib factor");
+}
+const pressureOffV3 = directionalStroke([
+  { x: 0, y: 0, pressure: .1, t: 0 },
+  { x: 40, y: 40, pressure: .4, t: 333 },
+  { x: 80, y: 80, pressure: .7, t: 666 },
+  { x: 120, y: 120, pressure: .9, t: 1000 },
+], 45);
+pressureOffV3.pressureSensitivity = "off";
+const pressureOffV3Ribbon = ink.build(pressureOffV3, 2);
+const pressureOffV3Body = pressureOffV3Ribbon.slice(-5);
+if (pressureOffV3Body.some(point => Math.abs(point.hw - pressureOffV3Body[pressureOffV3Body.length - 1].hw) > 1e-9)) {
+  throw new Error("pressure-off fountain-v3 stroke is not uniform");
 }
 
 const compatibilityPoints = [
@@ -106,6 +179,19 @@ if (incrementalV2.ribbon.length !== incrementalV2Ribbon.length) throw new Error(
 for (let i = 0; i < incrementalV2Ribbon.length; i++) {
   if (Math.abs(incrementalV2Ribbon[i].x - incrementalV2.ribbon[i].x) > 1e-9 || Math.abs(incrementalV2Ribbon[i].hw - incrementalV2.ribbon[i].hw) > 1e-9) {
     throw new Error("v2 incremental and batch geometry differ");
+  }
+}
+
+const incrementalV3Stroke = directionalStroke(points);
+const incrementalV3Ribbon = ink.build(incrementalV3Stroke, 2);
+const incrementalV3 = ink.createState(incrementalV3Stroke, 2);
+for (const point of points) ink.append(incrementalV3, point);
+ink.finish(incrementalV3);
+if (incrementalV3.ribbon.length !== incrementalV3Ribbon.length) throw new Error("v3 incremental and batch geometry differ in length");
+for (let i = 0; i < incrementalV3Ribbon.length; i++) {
+  if (Math.abs(incrementalV3Ribbon[i].x - incrementalV3.ribbon[i].x) > 1e-9
+    || Math.abs(incrementalV3Ribbon[i].hw - incrementalV3.ribbon[i].hw) > 1e-9) {
+    throw new Error("v3 incremental and batch geometry differ");
   }
 }
 

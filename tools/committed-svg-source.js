@@ -39,7 +39,7 @@ var HandwritingCommittedSvg = (() => {
       box.x, box.y, box.width, box.height,
       first.x, first.y, first.pressure,
       last.x, last.y, last.pressure,
-      stroke?.width, stroke?.color, stroke?.inkStyle,
+      stroke?.width, stroke?.color, stroke?.inkStyle, stroke?.inkNibAngle,
     ].map(text).join("|");
   };
 

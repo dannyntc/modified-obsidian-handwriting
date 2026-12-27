@@ -2,12 +2,15 @@ const fs = require("node:fs");
 
 const main = fs.readFileSync("main.js", "utf8");
 const required = [
-  'penStyle:"fountain",fountainProfile:"v2",completedInkRenderer:"svg"',
-  'penStyle:e?.penStyle==="classic"?"classic":"fountain",fountainProfile:e?.fountainProfile==="v1"?"v1":"v2",completedInkRenderer:e?.completedInkRenderer==="canvas"?"canvas":"svg"',
-  'j.inkStyle=this.settings.fountainProfile==="v1"?"fountain-v1":"fountain-v2"',
+  'penStyle:"fountain",fountainProfile:"v3",fountainDirectionalDefaultMigrated:!1,completedInkRenderer:"svg"',
+  'penStyle:e?.penStyle==="classic"?"classic":"fountain",fountainProfile:e?.fountainProfile==="v2"?"v2":"v3",fountainDirectionalDefaultMigrated:e?.fountainDirectionalDefaultMigrated===!0,completedInkRenderer:e?.completedInkRenderer==="canvas"?"canvas":"svg"',
+  'j.inkStyle=this.settings.fountainProfile==="v2"?"fountain-v2":"fountain-v3"',
+  'j.inkNibAngle=45',
+  'async migrateFountainProfileDefaults()',
+  'L(this.migrateFountainProfileDefaults(e),"migrate Fountain profile default")',
   'name:"Fountain pressure profile"',
-  'control:{type:"dropdown",key:"fountainProfile",options:{v1:"Original Fountain v1",v2:"Expanded pressure v2"}}',
-  'case"fountainProfile":r.fountainProfile=o==="v1"?"v1":"v2",this.plugin.applyRuntimeSettings(),this.rerender();break;',
+  'control:{type:"dropdown",key:"fountainProfile",options:{v3:"Directional Fountain v3 (+30%)",v2:"Expanded pressure v2"}}',
+  'case"fountainProfile":r.fountainProfile=o==="v2"?"v2":"v3",this.plugin.applyRuntimeSettings(),this.rerender();break;',
   'this.activeStyle.inkStyle=HandwritingFountainInk.isFountain(j)&&s==="pen"&&t.pointerType==="pen"?j.inkStyle:void 0',
   'this.strokeStyle.inkStyle=u==="pen"&&!this.mouseStroke&&HandwritingFountainInk.isFountain(j)?j.inkStyle:void 0',
   'inkStyle:e.tool==="pen"&&HandwritingFountainInk.isFountain(j)?j.inkStyle:void 0',

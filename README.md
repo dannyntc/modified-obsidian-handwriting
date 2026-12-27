@@ -14,7 +14,7 @@ This release includes:
 - Sharper settled handwriting after zooming with optimized redraw and compositing behavior.
 - Adaptive raster overscan that keeps 150% pinch-zoom handwriting at the requested Retina resolution without exceeding the canvas memory budget.
 - A strict resize-path fix and an opt-in rendering comparison for separating raster, compositing, curve, and thin-stroke causes of softness.
-- A refined fountain-pen style for new Apple Pencil strokes, with smoother pressure transitions, controlled speed thinning, rounded caps, selectable pressure profiles, and saved per-stroke style metadata. Legacy Classic handwriting remains preserved but is no longer selectable for new strokes.
+- A refined fountain-pen style for new Apple Pencil strokes, with smoother pressure transitions, controlled speed thinning, rounded caps, selectable pressure profiles, and saved per-stroke style metadata. The default Directional Fountain v3 is derived from the v2 pressure curve and adds a 45° nib with a 1.30 broad-to-thin directional ratio. Existing v1/v2 handwriting remains preserved; v1 is no longer selectable for new strokes.
 - A permanent note-local SVG layer for completed handwriting. It stays outside the scaled editor for crisp 100–150% presentation, remains clipped to the note viewport, and cannot cover sidebars or app chrome. Canvas remains available as the compatibility fallback and continues to handle live Pencil ink.
 - SVG panning keeps the camera viewport and displayed crop separate, so handwriting retains its size while the note moves.
 - Finger panning on ink-heavy notes coalesces scroll work onto one animation frame, defers non-edge extent maintenance until the gesture settles, and keeps a wider retained SVG coverage window to reduce redraws.
@@ -74,6 +74,7 @@ node --check tools/patch-fountain-builder-options.cjs
 node --check tools/patch-fountain-primary.cjs
 node --check tools/patch-fountain-settings.cjs
 node --check tools/patch-fountain-profile-setting.cjs
+node --check tools/patch-fountain-v3.cjs
 node --check tools/patch-remove-classic.cjs
 node --check tools/verify-classic-removal.cjs
 node --check tools/verify-handwriting-raster.cjs
@@ -148,6 +149,7 @@ node tools/verify-handwriting-render-quality.cjs
 node tools/verify-fountain-ink.cjs
 node tools/verify-fountain-storage.cjs
 node tools/verify-fountain-integration.cjs
+node tools/patch-fountain-v3.cjs --check
 node tools/verify-classic-removal.cjs
 node tools/verify-committed-svg.cjs
 node tools/verify-committed-svg-integration.cjs
@@ -187,7 +189,7 @@ Completed SVG ink now uses the permanent note-local layer automatically. Compare
 
 The zoom report's `svg handoff` line measures the JavaScript time from SVG publication start to the completed presentation update. `completed ink` also reports `lastIncrementalMs`, `incrementalUpserts`, and `attributeWrites`; after a normal Pencil lift, the upsert count should increase by the number of newly completed strokes while existing paths remain cached.
 
-New strokes use the selected **Fountain pressure profile** under Handwriting settings. Existing handwriting keeps its saved renderer, including legacy Classic strokes; changing the pressure profile affects only new strokes.
+New strokes use the selected **Fountain pressure profile** under Handwriting settings. **Directional Fountain v3 (+30%)** reuses the v2 pressure response and adds a fixed 45° directional nib. **Expanded pressure v2** remains available for future strokes. Existing handwriting keeps its saved renderer and nib metadata; changing the profile affects only new strokes.
 
 To investigate writing latency, enable **Developer diagnostics**, reload the plugin, open the affected Markdown note, and run **Diagnostics: start handwriting performance recording**. Reproduce the hitch while writing, then run **Diagnostics: stop handwriting performance recording**. The selectable report shows the largest animation-frame gaps and the synchronous or asynchronous stages overlapping each gap. **Diagnostics: show handwriting performance report** displays the current report without stopping an active recording. A session stops automatically after five minutes, when the active note changes, when its pane is unmounted, or when the document becomes hidden.
 
