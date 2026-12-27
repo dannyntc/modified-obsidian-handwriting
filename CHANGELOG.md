@@ -6,7 +6,7 @@ This history reconstructs the changes made after the installed `1.4.23` bundle. 
 
 ### Added
 
-- Added Directional Fountain v3 for new pen strokes. It is derived from the existing v2 pressure response and adds a fixed 45° nib with a 1.30 broad-to-thin directional width ratio. V2 remains selectable, and saved v1/v2 handwriting keeps its existing renderer.
+- Added Fountain v3 for new pen strokes. It is derived from the existing v2 pressure response, keeps light horizontal strokes at the v2 width, makes firm strokes up to 15% fuller, and makes vertical strokes 30% wider than horizontal strokes. V2 remains selectable, and saved v1/v2/legacy-v3 handwriting keeps its existing renderer.
 - Added an opt-in, bounded handwriting performance recorder for diagnosing intermittent writing latency. It separates input, live rendering, redraw/layout, SVG, autosave, and portable snapshot timings and reports animation-frame gaps without retaining note content or coordinates.
 - Added Cut, Copy, Duplicate, and Delete actions to the contextual lasso-selection popup for Markdown notes and PDFs. Duplicate creates an offset editable copy, while existing clipboard and keyboard workflows remain available.
 - Added an iPad pane-header toolbar for Markdown notes and PDFs. The tools share Obsidian's existing right-side actions row, scroll horizontally when the header is narrow, and fall back to the top dock when the pane header is unavailable.

@@ -47,7 +47,8 @@ const original = {
   id: "lasso-rotate-test",
   tool: "pen",
   inkStyle: "fountain-v3",
-  inkNibAngle: 45,
+  inkNibAngle: 0,
+  inkV3Revision: 2,
   width: 8,
   color: "#ffd60a",
   points: [{ x: 10, y: 0, pressure: 0.4, t: 0 }, { x: 10, y: 4, pressure: 0.8, t: 16 }],
@@ -78,7 +79,7 @@ if (Math.abs(rotated.points[0].x) > 1e-6 || Math.abs(rotated.points[0].y - 10) >
 if (rotated.width !== original.width || rotated.color !== original.color || rotated.tool !== original.tool) {
   throw new Error("Rotation changed stroke style properties");
 }
-if (rotated.inkNibAngle !== 135) {
+if (rotated.inkNibAngle !== 90) {
   throw new Error(`Rotation did not preserve the v3 nib orientation: ${rotated.inkNibAngle}`);
 }
 if (!rotated.recoveredGeometry || Math.abs(rotated.recoveredGeometry.centers[0].x) > 1e-6 || Math.abs(rotated.recoveredGeometry.centers[0].y - 10) > 1e-6) {

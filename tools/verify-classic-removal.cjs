@@ -14,7 +14,7 @@ for (const [fragment, message] of forbidden) {
 }
 
 const profileRow =
-  'name:"Fountain pressure profile",desc:"Choose the pressure response for new Fountain pen strokes. Existing handwriting keeps its saved profile.",control:{type:"dropdown",key:"fountainProfile",options:{v3:"Directional Fountain v3 (+30%)",v2:"Expanded pressure v2"}}';
+  'name:"Fountain v3 — Fuller & directional",desc:"Make firm strokes fuller and add stronger directional variation to new Fountain pen strokes. Existing handwriting keeps its saved profile.",control:{type:"dropdown",key:"fountainProfile",options:{v3:"Fountain v3 — Fuller & directional",v2:"Expanded pressure v2"}}';
 if (main.split(profileRow).length - 1 !== 1) {
   throw new Error("the Fountain pressure profile row is missing or duplicated");
 }

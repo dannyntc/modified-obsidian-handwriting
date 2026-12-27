@@ -41,6 +41,11 @@ var HandwritingSvgRecoveryManager = (() => {
           caps: geometry.caps,
           subpaths: geometry.subpaths,
           sourcePath: geometry.sourcePath,
+          inkStyle: raw.inkStyle,
+          inkNibAngle: raw.inkNibAngle,
+          inkV3Revision: raw.inkV3Revision,
+          pressureSensitivity: raw.pressureSensitivity,
+          inkSmoothing: raw.inkSmoothing,
         });
         stroke.createdAt = Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now();
         return stroke;

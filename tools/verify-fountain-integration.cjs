@@ -43,8 +43,11 @@ for (const fragment of [
   "!this.activeSvgStroke?.report?.().active&&d&&this.tail.draw",
   "HandwritingFountainInk.isFountain(e)",
   "this.builder.inkNibAngle=this.activeStyle.inkNibAngle",
+  "this.builder.inkV3Revision=this.activeStyle.inkV3Revision",
   "this.builder.inkNibAngle=this.strokeStyle.inkNibAngle",
+  "this.builder.inkV3Revision=this.strokeStyle.inkV3Revision",
   "inkNibAngle:e.tool===\"pen\"&&HandwritingFountainInk.isFountain(j)?j.inkNibAngle:void 0",
+  "inkV3Revision:e.tool===\"pen\"&&HandwritingFountainInk.isFountain(j)?j.inkV3Revision:void 0",
   "inkNibAngle:e.inkStyle===\"fountain-v3\"",
   'penStyle:e?.penStyle==="classic"?"classic":"fountain"',
 ]) {

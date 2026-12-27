@@ -119,12 +119,14 @@ const styledRecovered = {
   ...recovered,
   inkStyle: "fountain-v3",
   inkNibAngle: 45,
+  inkV3Revision: 2,
   pressureSensitivity: "on",
   inkSmoothing: "on",
 };
 const styledSplit = recovery.splitRecoveredStroke(styledRecovered, 10, 0, 0.5, id => `${id}-styled-split`);
 if (!styledSplit.every(strokePart => strokePart.inkStyle === "fountain-v3"
   && strokePart.inkNibAngle === 45
+  && strokePart.inkV3Revision === 2
   && strokePart.pressureSensitivity === "on"
   && strokePart.inkSmoothing === "on")) {
   throw new Error("recovered Fountain v3 style metadata was not preserved across eraser splits");

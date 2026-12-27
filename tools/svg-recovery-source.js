@@ -93,7 +93,7 @@ var HandwritingSvgRecovery = (() => {
     };
   };
 
-  const strokeFromOutline = ({ id, tool = "pen", color = "#000000", width, outline = [], caps = [], subpaths, sourcePath = "", inkStyle, inkNibAngle, pressureSensitivity, inkSmoothing }) => {
+  const strokeFromOutline = ({ id, tool = "pen", color = "#000000", width, outline = [], caps = [], subpaths, sourcePath = "", inkStyle, inkNibAngle, inkV3Revision, pressureSensitivity, inkSmoothing }) => {
     const inputOutline = clonePoints(outline);
     let centres = [];
     let widths = [];
@@ -136,6 +136,7 @@ var HandwritingSvgRecovery = (() => {
       createdAt: Date.now(),
       ...(inkStyle !== void 0 ? { inkStyle } : {}),
       ...(Number.isFinite(inkNibAngle) ? { inkNibAngle } : {}),
+      ...(Number.isInteger(inkV3Revision) ? { inkV3Revision } : {}),
       ...(pressureSensitivity === "on" || pressureSensitivity === "off" ? { pressureSensitivity } : {}),
       ...(inkSmoothing === "on" || inkSmoothing === "off" ? { inkSmoothing } : {}),
     };
@@ -366,6 +367,7 @@ var HandwritingSvgRecovery = (() => {
         sourcePath: source.recoveredGeometry?.sourcePath || "",
         inkStyle: source.inkStyle,
         inkNibAngle: source.inkNibAngle,
+        inkV3Revision: source.inkV3Revision,
         pressureSensitivity: source.pressureSensitivity,
         inkSmoothing: source.inkSmoothing,
       });
@@ -400,6 +402,7 @@ var HandwritingSvgRecovery = (() => {
       sourcePath: source.recoveredGeometry?.sourcePath || "",
       inkStyle: source.inkStyle,
       inkNibAngle: source.inkNibAngle,
+      inkV3Revision: source.inkV3Revision,
       pressureSensitivity: source.pressureSensitivity,
       inkSmoothing: source.inkSmoothing,
     });

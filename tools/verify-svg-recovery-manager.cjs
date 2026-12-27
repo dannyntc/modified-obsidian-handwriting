@@ -17,11 +17,23 @@ const stroke = context.HandwritingSvgRecovery.strokeFromOutline({
   id: "embedded-1",
   outline: [{ x: 0, y: -1 }, { x: 10, y: -1 }, { x: 10, y: 1 }, { x: 0, y: 1 }],
   caps: [],
+  inkStyle: "fountain-v3",
+  inkNibAngle: 0,
+  inkV3Revision: 2,
+  pressureSensitivity: "on",
+  inkSmoothing: "on",
 });
 const embedded = context.HandwritingSvgRecovery.metadataElement({ pageId: "page-a", strokes: [stroke] });
 const embeddedResult = manager.decodeSource(`<svg><metadata>${embedded}</metadata></svg>`);
 if (embeddedResult.kind !== "embedded" || embeddedResult.strokes.length !== 1) {
   throw new Error("embedded source was not selected");
+}
+if (embeddedResult.strokes[0].inkStyle !== "fountain-v3"
+  || embeddedResult.strokes[0].inkNibAngle !== 0
+  || embeddedResult.strokes[0].inkV3Revision !== 2
+  || embeddedResult.strokes[0].pressureSensitivity !== "on"
+  || embeddedResult.strokes[0].inkSmoothing !== "on") {
+  throw new Error("SVG recovery manager did not retain fountain style metadata");
 }
 
 const legacy = `<svg><path fill="#000" d="M 0 -1 L 10 -1 L 10 1 L 0 1 Z"/></svg>`;

@@ -45,15 +45,24 @@ if (!ink.isFountain({ inkStyle: "fountain-v3" })) throw new Error("fountain-v3 w
 if (ink.resolveOptions({ inkStyle: "fountain-v3" }).style !== "fountain-v3") {
   throw new Error("fountain-v3 did not select its directional profile");
 }
-if (ink.resolveOptions({ inkStyle: "fountain-v2" }).pressureProfile !== ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile) {
-  throw new Error("fountain-v3 did not reuse the fountain-v2 pressure profile");
+const v2Profile = ink.resolveOptions({ inkStyle: "fountain-v2" }).pressureProfile;
+const v3Profile = ink.resolveOptions({ inkStyle: "fountain-v3", inkV3Revision: 2 }).pressureProfile;
+if (v3Profile.minWidthFactor !== v2Profile.minWidthFactor
+  || v3Profile.maxWidthFactor !== v2Profile.maxWidthFactor
+  || v3Profile.pressureExponent !== v2Profile.pressureExponent
+  || v3Profile.firmBoostStart !== .4
+  || v3Profile.firmBoost !== .15) {
+  throw new Error("fountain-v3 did not retain the v2 pressure curve and firm-stroke boost");
 }
-if (ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.minWidthFactor !== .2
-  || ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.maxWidthFactor !== 1.1
-  || ink.resolveOptions({ inkStyle: "fountain-v3" }).pressureProfile.pressureExponent !== 1.15) {
-  throw new Error("fountain-v3 pressure parameters diverged from fountain-v2");
+if (ink.resolveOptions({ inkStyle: "fountain-v3" }).nibAngleDegrees !== 45
+  || ink.resolveOptions({ inkStyle: "fountain-v3" }).v3Revision !== 1) {
+  throw new Error("legacy fountain-v3 geometry was not retained");
 }
-if (ink.resolveOptions({ inkStyle: "fountain-v3", inkNibAngle: 225 }).nibAngleDegrees !== 45) {
+if (ink.resolveOptions({ inkStyle: "fountain-v3", inkV3Revision: 2 }).nibAngleDegrees !== 0
+  || ink.resolveOptions({ inkStyle: "fountain-v3", inkV3Revision: 2 }).v3Revision !== 2) {
+  throw new Error("revised fountain-v3 did not select its 0 degree nib");
+}
+if (ink.resolveOptions({ inkStyle: "fountain-v3", inkV3Revision: 2, inkNibAngle: 225 }).nibAngleDegrees !== 45) {
   throw new Error("fountain-v3 nib angle was not normalized");
 }
 
@@ -81,52 +90,49 @@ if (pressureOff.slice(2).some(point => Math.abs(point.hw - pressureOff[2].hw) > 
   throw new Error("pressure-off fountain-v2 stroke is not uniform");
 }
 
-const directionalStroke = (points, inkNibAngle = 45) => ({
+const revisedV3Stroke = (points, inkNibAngle = 0) => ({
   ...stroke(points, "fountain-v3"),
   width: 10,
+  inkV3Revision: 2,
   inkNibAngle,
 });
-const thinDiagonal = ink.build(directionalStroke([
-  { x: 0, y: 0, pressure: .5, t: 0 },
-  { x: 100, y: 100, pressure: .5, t: 1000 },
-]), 2);
-const broadDiagonal = ink.build(directionalStroke([
-  { x: 0, y: 0, pressure: .5, t: 0 },
-  { x: 100, y: -100, pressure: .5, t: 1000 },
-]), 2);
-const thinWidth = thinDiagonal[thinDiagonal.length - 1].hw;
-const broadWidth = broadDiagonal[broadDiagonal.length - 1].hw;
-if (Math.abs(broadWidth / thinWidth - 1.3) > 1e-9) {
-  throw new Error(`fountain-v3 directional contrast is not 1.30: ${broadWidth / thinWidth}`);
+const revisedV3WidthAt = pressure => ink.build(revisedV3Stroke(constantPressure(pressure)), 2).at(-1).hw;
+const v2LightHorizontal = ink.build({ ...stroke(constantPressure(.2), "fountain-v2"), width: 10 }, 2).at(-1).hw;
+const v3LightHorizontal = revisedV3WidthAt(.2);
+if (Math.abs(v3LightHorizontal / v2LightHorizontal - 1) > 1e-9) {
+  throw new Error("revised fountain-v3 changed light horizontal pressure width");
 }
-const horizontal = ink.build(directionalStroke([
+const v2Maximum = ink.build({ ...stroke(constantPressure(1), "fountain-v2"), width: 10 }, 2).at(-1).hw;
+const v3MaximumHorizontal = revisedV3WidthAt(1);
+if (Math.abs(v3MaximumHorizontal / v2Maximum - 1.15) > 1e-9) {
+  throw new Error(`revised fountain-v3 firm horizontal boost is not 15%: ${v3MaximumHorizontal / v2Maximum}`);
+}
+const horizontal = ink.build(revisedV3Stroke([
   { x: 0, y: 0, pressure: .5, t: 0 },
   { x: 100, y: 0, pressure: .5, t: 1000 },
 ]), 2);
-const vertical = ink.build(directionalStroke([
+const vertical = ink.build(revisedV3Stroke([
   { x: 0, y: 0, pressure: .5, t: 0 },
   { x: 0, y: 100, pressure: .5, t: 1000 },
 ]), 2);
-if (Math.abs(horizontal[horizontal.length - 1].hw - vertical[vertical.length - 1].hw) > 1e-9) {
-  throw new Error("fountain-v3 horizontal and vertical widths differ");
+const horizontalWidth = horizontal[horizontal.length - 1].hw;
+const verticalWidth = vertical[vertical.length - 1].hw;
+if (Math.abs(verticalWidth / horizontalWidth - 1.3) > 1e-9) {
+  throw new Error(`revised fountain-v3 vertical contrast is not 1.30: ${verticalWidth / horizontalWidth}`);
 }
-const neutralDelta = Math.asin(Math.sqrt((1.15 * 1.15 - 1) / (1.3 * 1.3 - 1)));
-const neutralAngle = 90 - neutralDelta * 180 / Math.PI;
-const matchingV2 = ink.build({
+const legacyV3 = ink.build({
   ...stroke([
   { x: 0, y: 0, pressure: .5, t: 0 },
   { x: 0, y: 100, pressure: .5, t: 1000 },
-  ], "fountain-v2"),
+  ], "fountain-v3"),
   width: 10,
+  inkV3Revision: 1,
+  inkNibAngle: 45,
 }, 2);
-const matchingV3 = ink.build(directionalStroke([
-  { x: 0, y: 0, pressure: .5, t: 0 },
-  { x: 0, y: 100, pressure: .5, t: 1000 },
-], neutralAngle), 2);
-if (Math.abs(matchingV2[matchingV2.length - 1].hw - matchingV3[matchingV3.length - 1].hw) > 1e-9) {
-  throw new Error("fountain-v3 did not retain fountain-v2 geometry at a neutral nib factor");
+if (Math.abs(legacyV3.at(-1).hw - 3.036508233791297) > 1e-12) {
+  throw new Error("legacy fountain-v3 geometry changed");
 }
-const pressureOffV3 = directionalStroke([
+const pressureOffV3 = revisedV3Stroke([
   { x: 0, y: 0, pressure: .1, t: 0 },
   { x: 40, y: 40, pressure: .4, t: 333 },
   { x: 80, y: 80, pressure: .7, t: 666 },
@@ -182,7 +188,7 @@ for (let i = 0; i < incrementalV2Ribbon.length; i++) {
   }
 }
 
-const incrementalV3Stroke = directionalStroke(points);
+const incrementalV3Stroke = revisedV3Stroke(points);
 const incrementalV3Ribbon = ink.build(incrementalV3Stroke, 2);
 const incrementalV3 = ink.createState(incrementalV3Stroke, 2);
 for (const point of points) ink.append(incrementalV3, point);
