@@ -4,7 +4,7 @@ An Obsidian community plugin for handwriting, highlighting, erasing, and lasso s
 
 ## Current release
 
-Version `1.10.12`.
+Version `1.10.14`.
 
 This release includes:
 
@@ -29,6 +29,7 @@ This release includes:
 - On mobile, the two-finger swipe that invokes Obsidian's **Navigate back** action is disabled, so pinch zooming cannot return to the previous note. Back buttons, commands, and forward navigation remain available.
 - Toolbar active highlights and enabled/disabled states update immediately for Pen, Highlighter, Eraser, Lasso, Insert space, Keyboard mode, and history actions; Pan remains available through its command and hotkey, while lasso Copy/Delete actions are available from the contextual popup.
 - On iPad, the handwriting toolbar integrates into the pane's existing right-side actions row, with a compact horizontally swipeable tool rail. The expand/collapse arrow is removed, while Undo and Redo live in a right-aligned row directly below the pane header. If the pane header is unavailable, the toolbar falls back to the top dock.
+- Selecting Pen, Highlighter, or Eraser now opens its complete colour, thickness, preset, or eraser-size options immediately. The options float in the pane overlay so a narrow, horizontally scrolling header cannot clip them; tapping the active tool toggles its options while keeping the tool selected.
 - The pen starts at 5 px whenever a new or existing Markdown note is opened; highlighter sizing and existing handwriting are unchanged.
 - Editable handwriting preserved in the plugin's `.handwriting` sidecar storage when the plugin is re-enabled.
 - After an erase gesture ends, the selected tool automatically returns to the pen or highlighter that was active before erasing.
@@ -139,6 +140,8 @@ node --check tools/patch-selection-layout.cjs
 node --check tools/patch-selection-overlay.cjs
 node --check tools/patch-whats-new.cjs
 node --check tools/patch-toolbar-active-state.cjs
+node --check tools/patch-toolbar-options.cjs
+node --check tools/verify-toolbar-options.cjs
 node --check tools/patch-infinite-canvas-migration.cjs
 node --check tools/verify-pen-size.cjs
 node --check tools/verify-lasso-resize.cjs

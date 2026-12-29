@@ -3877,3 +3877,19 @@ body.handwriting-installed .handwriting-portable-snapshot { display:none !import
 	border-radius: 8px;
 	background: var(--background-primary);
 }
+
+
+/* Normal Pen, Highlighter and Eraser options live in the pane overlay so the
+   horizontally scrolling header cannot clip their palettes or sliders. */
+.handwriting-normal-slider-overlay {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+	pointer-events: none;
+	z-index: 2;
+}
+.handwriting-normal-slider-overlay .handwriting-slider-pop {
+	pointer-events: auto;
+	z-index: 2;
+	max-width: calc(100% - 16px);
+}
