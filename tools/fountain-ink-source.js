@@ -8,7 +8,22 @@
 var HandwritingFountainInk = (() => {
   const VERSION = "fountain-v1";
   const VERSION_V2 = "fountain-v2";
+  const VERSION_V3 = "fountain-v3";
+  const V3_REVISION = 2;
   const TAU = Math.PI * 2;
+  const NIB_RATIO = 1.3;
+  const DEFAULT_NIB_ANGLE_DEGREES = 0;
+  const LEGACY_NIB_ANGLE_DEGREES = 45;
+  const V2_PRESSURE_PROFILE = Object.freeze({
+    minWidthFactor: 0.2,
+    maxWidthFactor: 1.1,
+    pressureExponent: 1.15,
+  });
+  const V3_PRESSURE_PROFILE = Object.freeze({
+    ...V2_PRESSURE_PROFILE,
+    firmBoostStart: 0.4,
+    firmBoost: 0.15,
+  });
   const PROFILE = Object.freeze({
     pressureTimeMs: 12,
     minWidthFactor: 0.25,
@@ -27,11 +42,8 @@ var HandwritingFountainInk = (() => {
       maxWidthFactor: 1,
       pressureExponent: PROFILE.pressureExponent,
     }),
-    [VERSION_V2]: Object.freeze({
-      minWidthFactor: 0.2,
-      maxWidthFactor: 1.1,
-      pressureExponent: 1.15,
-    }),
+    [VERSION_V2]: V2_PRESSURE_PROFILE,
+    [VERSION_V3]: V3_PRESSURE_PROFILE,
   });
 
   const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
@@ -44,15 +56,40 @@ var HandwritingFountainInk = (() => {
   const distance = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
   const samplePressure = sample => clamp(finite(sample?.pressure, 0.5), 0, 1);
   const sampleTime = (sample, index) => finite(sample?.t, index * 16);
+  const normalizeNibAngleDegrees = (value, fallback = DEFAULT_NIB_ANGLE_DEGREES) => {
+    if (!Number.isFinite(value)) return fallback;
+    const normalized = ((value % 180) + 180) % 180;
+    return normalized;
+  };
+  const nibFactor = (dx, dy, angleRadians, normalizer = 1) => {
+    const delta = Math.atan2(dy, dx) - angleRadians;
+    const sine = Math.sin(delta);
+    const cosine = Math.cos(delta);
+    return Math.sqrt(NIB_RATIO * NIB_RATIO * sine * sine + cosine * cosine) / normalizer;
+  };
 
   const isFountain = value => {
     const style = typeof value === "string" ? value : value?.inkStyle;
-    return style === VERSION || style === VERSION_V2 || style === "fountain";
+    return style === VERSION || style === VERSION_V2 || style === VERSION_V3 || style === "fountain";
   };
 
   const resolveOptions = (strokeOrStyle = {}, overrides = {}) => {
     const source = { ...strokeOrStyle, ...overrides };
-    const style = source.inkStyle === VERSION_V2 ? VERSION_V2 : VERSION;
+    const style = source.inkStyle === VERSION_V3
+      ? VERSION_V3
+      : source.inkStyle === VERSION_V2
+        ? VERSION_V2
+        : VERSION;
+    const v3Revision = style === VERSION_V3 && Number.isInteger(source.inkV3Revision)
+      ? source.inkV3Revision
+      : style === VERSION_V3
+        ? 1
+        : 0;
+    const revisedV3 = style === VERSION_V3 && v3Revision >= V3_REVISION;
+    const nibAngleDegrees = normalizeNibAngleDegrees(
+      source.inkNibAngle,
+      revisedV3 ? DEFAULT_NIB_ANGLE_DEGREES : LEGACY_NIB_ANGLE_DEGREES,
+    );
     return {
       fountain: isFountain(source),
       width: Math.max(0.05, finite(source.width ?? source.baseWidth, 2.2)),
@@ -60,6 +97,12 @@ var HandwritingFountainInk = (() => {
       smoothing: source.inkSmoothing !== "off" && source.inkSmoothing !== false,
       style,
       pressureProfile: PRESSURE_PROFILES[style],
+      directional: style === VERSION_V3 && source.pressureSensitivity !== "off" && source.pressureSensitivity !== false,
+      v3Revision,
+      revisedV3,
+      nibNormalizer: revisedV3 ? 1 : 1.15,
+      nibAngleDegrees,
+      nibAngleRadians: nibAngleDegrees * Math.PI / 180,
       renderScale: Math.max(1, finite(source.renderScale, 1)),
     };
   };
@@ -87,17 +130,34 @@ var HandwritingFountainInk = (() => {
       const speed = dt > 0 ? d / dt : 0;
       state.speed += alpha * (speed - state.speed);
       state.length += d;
+      if (state.options.directional && d >= 1e-6) {
+        state.directionalFactor = nibFactor(
+          sample.x - previous.x,
+          sample.y - previous.y,
+          state.options.nibAngleRadians,
+          state.options.nibNormalizer,
+        );
+      }
     }
     state.lastSample = sample;
-    const pressureFactor = state.options.pressure
+    const basePressureFactor = state.options.pressure
       ? (state.options.pressureProfile.minWidthFactor
         + (state.options.pressureProfile.maxWidthFactor - state.options.pressureProfile.minWidthFactor)
         * Math.pow(state.pressure, state.options.pressureProfile.pressureExponent))
       : 1;
+    const firmBoostFactor = state.options.pressure && state.options.revisedV3
+      ? 1 + state.options.pressureProfile.firmBoost * smoothstep(
+        (state.pressure - state.options.pressureProfile.firmBoostStart)
+        / (1 - state.options.pressureProfile.firmBoostStart),
+      )
+      : 1;
+    const pressureFactor = basePressureFactor * firmBoostFactor;
     const speedFactor = state.options.pressure
       ? Math.max(1 - PROFILE.maxSpeedReduction, 1 / (1 + PROFILE.speedK * state.speed))
       : 1;
-    const rawHalfWidth = state.options.width * pressureFactor * speedFactor / 2;
+    const rawHalfWidth = state.options.directional
+      ? state.options.width * pressureFactor * speedFactor * state.directionalFactor / 2
+      : state.options.width * pressureFactor * speedFactor / 2;
     const previousHalfWidth = state.lastHalfWidth || rawHalfWidth;
     const maxDelta = Math.max(0, (previous ? distance(previous, sample) : 0) * PROFILE.maxHalfWidthChangePerDistance);
     const halfWidth = previous ? clamp(rawHalfWidth, previousHalfWidth - maxDelta, previousHalfWidth + maxDelta) : rawHalfWidth;
@@ -208,6 +268,7 @@ var HandwritingFountainInk = (() => {
     speed: 0,
     length: 0,
     lastHalfWidth: 0,
+    directionalFactor: 1,
     firstHalfWidth: 0,
     finished: false,
   });
@@ -290,6 +351,7 @@ var HandwritingFountainInk = (() => {
       speed: state.speed,
       length: state.length,
       lastHalfWidth: state.lastHalfWidth,
+      directionalFactor: state.directionalFactor,
       firstHalfWidth: state.firstHalfWidth,
       finished: false,
     };
@@ -335,6 +397,8 @@ var HandwritingFountainInk = (() => {
   return {
     VERSION,
     VERSION_V2,
+    VERSION_V3,
+    V3_REVISION,
     PROFILE,
     PRESSURE_PROFILES,
     isFountain,

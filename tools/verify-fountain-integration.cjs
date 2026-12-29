@@ -10,7 +10,8 @@ if (!main.includes("/* BEGIN HANDWRITING FOUNTAIN INK */") || !main.includes("/*
 }
 if (!main.includes(source)) throw new Error("main.js does not contain the current fountain source");
 if (!main.includes('const VERSION_V2 = "fountain-v2"')) throw new Error("main.js does not contain fountain-v2");
-if (!main.includes('j.inkStyle=this.settings.fountainProfile==="v1"?"fountain-v1":"fountain-v2"')) {
+if (!main.includes('const VERSION_V3 = "fountain-v3"')) throw new Error("main.js does not contain fountain-v3");
+if (!main.includes('j.inkStyle=this.settings.fountainProfile==="v2"?"fountain-v2":"fountain-v3"')) {
   throw new Error("fountain profile setting is not mapped to the runtime style");
 }
 if (!main.includes('this.activeStyle.inkStyle=HandwritingFountainInk.isFountain(j)&&s==="pen"&&t.pointerType==="pen"?j.inkStyle:void 0')) {
@@ -41,6 +42,13 @@ for (const fragment of [
   "!this.activeSvgStroke?.report?.().active&&this.tail.drawHead",
   "!this.activeSvgStroke?.report?.().active&&d&&this.tail.draw",
   "HandwritingFountainInk.isFountain(e)",
+  "this.builder.inkNibAngle=this.activeStyle.inkNibAngle",
+  "this.builder.inkV3Revision=this.activeStyle.inkV3Revision",
+  "this.builder.inkNibAngle=this.strokeStyle.inkNibAngle",
+  "this.builder.inkV3Revision=this.strokeStyle.inkV3Revision",
+  "inkNibAngle:e.tool===\"pen\"&&HandwritingFountainInk.isFountain(j)?j.inkNibAngle:void 0",
+  "inkV3Revision:e.tool===\"pen\"&&HandwritingFountainInk.isFountain(j)?j.inkV3Revision:void 0",
+  "inkNibAngle:e.inkStyle===\"fountain-v3\"",
   'penStyle:e?.penStyle==="classic"?"classic":"fountain"',
 ]) {
   if (!main.includes(fragment)) throw new Error(`bundle integration is missing: ${fragment}`);
